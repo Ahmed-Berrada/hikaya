@@ -246,7 +246,9 @@ pub fn push(
     request: &PushRequest,
 ) -> Result<PushResponse, PushError> {
     validate(request)?;
-    let tx = conn.transaction().context("starting the push")?;
+    let tx = conn
+        .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+        .context("starting the push")?;
     let mut response = PushResponse {
         // Always sent, so a device can tell this hub stores custom words and
         // snippets.
@@ -444,6 +446,56 @@ mod tests {
         let (laptop, _) = devices::register(&conn, "laptop").expect("laptop");
         let (phone, _) = devices::register(&conn, "phone").expect("phone");
         (conn, laptop.id, phone.id)
+    }
+
+    #[test]
+    fn pushes_from_several_devices_at_once_all_land() {
+        // Each request opens its own connection to the same file, as the
+        // hub does. A push reads before it writes; another device's commit
+        // in between must not make it fail.
+        let dir = tempfile::tempdir().expect("dir");
+        let path = std::sync::Arc::new(dir.path().join("hub.db"));
+        let open = move || {
+            let conn = Connection::open(path.as_path()).expect("open");
+            conn.execute_batch("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;")
+                .expect("wal");
+            conn
+        };
+        let mut first = open();
+        db::migrate(&mut first).expect("migrate");
+        let ids: Vec<i64> = (0..6)
+            .map(|i| {
+                devices::register(&first, &format!("d{i}"))
+                    .expect("device")
+                    .0
+                    .id
+            })
+            .collect();
+        drop(first);
+        let threads: Vec<_> = ids
+            .iter()
+            .map(|&device| {
+                let open = open.clone();
+                std::thread::spawn(move || {
+                    let mut conn = open();
+                    for n in 0..25 {
+                        let request = PushRequest {
+                            dictations: vec![dictation(&format!("{device}-{n}"), 1, "salut")],
+                            ..Default::default()
+                        };
+                        push(&mut conn, device, &request)
+                            .unwrap_or_else(|e| panic!("push {n} of device {device}: {e}"));
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().expect("a push failed");
+        }
+        let count: i64 = open()
+            .query_row("SELECT count(*) FROM dictations", [], |r| r.get(0))
+            .expect("count");
+        assert_eq!(count, 150);
     }
 
     fn dictation(id: &str, at: i64, text: &str) -> DictationRecord {

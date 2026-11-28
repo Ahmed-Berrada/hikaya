@@ -528,7 +528,7 @@ pub fn text(conn: &Connection, id: &str) -> Result<RecordingText, RecordingError
 /// Deletes recordings a phone started but never finished, once they are a
 /// day old. Returns how many.
 pub fn sweep_abandoned(conn: &mut Connection, now_ms: i64) -> Result<usize> {
-    let tx = conn.transaction()?;
+    let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     tx.execute(
         "DELETE FROM recording_chunks WHERE recording_id IN
            (SELECT id FROM recordings WHERE status = 'recording' AND created_at < ?1)",
@@ -544,7 +544,9 @@ pub fn sweep_abandoned(conn: &mut Connection, now_ms: i64) -> Result<usize> {
 
 /// Deletes a recording and its audio. The meeting made from it stays.
 pub fn delete(conn: &mut Connection, id: &str) -> Result<(), RecordingError> {
-    let tx = conn.transaction().context("starting a transaction")?;
+    let tx = conn
+        .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+        .context("starting a transaction")?;
     tx.execute(
         "DELETE FROM recording_chunks WHERE recording_id = ?1",
         params![id],

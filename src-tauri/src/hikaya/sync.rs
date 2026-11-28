@@ -243,7 +243,7 @@ impl LearningStore {
         let current: std::collections::HashSet<&str> =
             words.iter().filter_map(|w| clean_word(w)).collect();
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         // Changes pulled from the hub but not yet in the settings are not
         // the user's doing: leave them for `mark_words_applied`.
         let known = tx
@@ -308,7 +308,7 @@ impl LearningStore {
     /// (it stays in History on this computer).
     fn set_aside(&self, batch: &PushRequest, reason: &str) -> Result<()> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         let now = now_ms();
         let note = |kind: &str, uid: &str| {
             tx.execute(
@@ -514,7 +514,7 @@ impl LearningStore {
     /// flight keeps its newer state and is sent again next time.
     fn mark_sent(&self, batch: &PushRequest) -> Result<()> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         for d in &batch.dictations {
             tx.execute(
                 "DELETE FROM sync_outbox WHERE uid = ?1 AND updated_at = ?2",
@@ -584,7 +584,7 @@ impl LearningStore {
     /// change that has not been sent yet and is newer is kept.
     fn merge_rules(&self, rules: &[RuleRecord]) -> Result<usize> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         let mut applied = 0;
         for rule in rules {
             let local: Option<i64> = tx
@@ -642,7 +642,7 @@ impl LearningStore {
     /// the settings. Returns how many won.
     fn merge_words(&self, words: &[WordRecord]) -> Result<usize> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         let mut applied = 0;
         for w in words {
             let local: Option<i64> = tx
@@ -690,7 +690,7 @@ impl LearningStore {
     /// replaced by a newer pull in the meantime stays pending.
     pub fn mark_words_applied(&self, changes: &[WordRecord]) -> Result<()> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         for w in changes {
             tx.execute(
                 "UPDATE custom_words SET applied = 1 WHERE word = ?1 AND updated_at = ?2",
@@ -709,7 +709,7 @@ impl LearningStore {
     /// local change that has not been sent yet and is newer is kept.
     fn merge_snippets(&self, snippets: &[SnippetRecord]) -> Result<usize> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         let mut applied = 0;
         for x in snippets {
             let local: Option<i64> = tx
@@ -1360,6 +1360,36 @@ mod tests {
             .save_hub_config("http://hub.test", "hky_token", "laptop")
             .expect("connect");
         (dir, store)
+    }
+
+    #[test]
+    fn merges_running_at_once_all_land() {
+        // A merge reads a row before it writes it. Run beside another
+        // connection's writes, it must wait for them rather than fail.
+        let (_dir, store) = connected();
+        let store = std::sync::Arc::new(store);
+        let threads: Vec<_> = (0..6)
+            .map(|t| {
+                let store = store.clone();
+                std::thread::spawn(move || {
+                    for n in 0..20 {
+                        let record = SnippetRecord {
+                            id: format!("s{t}-{n}"),
+                            cue: format!("cue {t} {n}"),
+                            text: "texte".into(),
+                            updated_at: 1,
+                            deleted: false,
+                        };
+                        store
+                            .merge_snippets(&[record])
+                            .unwrap_or_else(|e| panic!("merge {n} of thread {t}: {e:#}"));
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().expect("a merge failed");
+        }
     }
 
     fn remote_rule(id: &str, at: i64, pattern: &str, replacement: &str) -> RuleRecord {

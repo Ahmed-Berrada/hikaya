@@ -128,7 +128,7 @@ impl LearningStore {
         lines: &[TranscriptLine],
     ) -> Result<i64> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         let existing: Option<i64> = tx
             .query_row(
                 "SELECT id FROM meetings WHERE phone_recording = ?1",
@@ -342,7 +342,7 @@ impl LearningStore {
     /// number. The meeting is sent to the hub again.
     pub fn rename_voice(&self, id: i64, voice: u32, name: &str) -> Result<()> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         let name = name.trim();
         if name.is_empty() {
             tx.execute(
@@ -374,7 +374,7 @@ impl LearningStore {
         lines: &[TranscriptLine],
     ) -> Result<()> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         tx.execute(
             "DELETE FROM meeting_lines WHERE meeting_id = ?1 AND speaker = ?2",
             params![id, speaker.as_str()],
@@ -503,6 +503,32 @@ mod tests {
             .replace_track_lines(id, Speaker::Others, &split)
             .expect("again");
         assert!(store.voice_names(id).expect("names").is_empty());
+    }
+
+    #[test]
+    fn changes_from_several_threads_at_once_all_land() {
+        // The UI, the sync worker and the meeting threads each open their own
+        // connection. A transaction that reads before it writes must wait for
+        // another one's commit, not fail.
+        let (_dir, store) = store();
+        let store = std::sync::Arc::new(store);
+        let id = store.create_meeting("Point", 1_000, true).expect("create");
+        let threads: Vec<_> = (0..6u32)
+            .map(|voice| {
+                let store = store.clone();
+                std::thread::spawn(move || {
+                    for n in 0..20 {
+                        store
+                            .rename_voice(id, voice, &format!("Voice {voice}.{n}"))
+                            .unwrap_or_else(|e| panic!("rename {n} of voice {voice}: {e:#}"));
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().expect("a rename failed");
+        }
+        assert_eq!(store.voice_names(id).expect("names").len(), 6);
     }
 
     #[test]
