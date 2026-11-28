@@ -145,6 +145,8 @@ const MIGRATIONS: &[&str] = &["CREATE TABLE devices (
         seq INTEGER NOT NULL
     );
     CREATE INDEX snippets_seq ON snippets (seq);",
+    // Names given to voices when a meeting was split by speaker, as JSON.
+    "ALTER TABLE meetings ADD COLUMN voices_json TEXT NOT NULL DEFAULT '{}';",
 ];
 
 /// Brings the database to the current schema. Each migration and its version

@@ -15,6 +15,7 @@ use hikaya_core::meeting::{
 };
 use hikaya_core::sync::MeetingLineRecord;
 use rusqlite::{params, Connection, OptionalExtension};
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 /// How long the hub waits before trying the same meeting again after a
@@ -90,8 +91,13 @@ impl Llm for Ollama {
 }
 
 /// Summarizes a transcript: each part, then the parts together.
-pub fn summarize(llm: &dyn Llm, lines: &[TranscriptLine]) -> Result<String> {
-    let names = SpeakerNames::new("You", "Others", "Room", "Speaker {n}");
+pub fn summarize(
+    llm: &dyn Llm,
+    lines: &[TranscriptLine],
+    voices: &BTreeMap<u32, String>,
+) -> Result<String> {
+    let mut names = SpeakerNames::new("You", "Others", "Room", "Speaker {n}");
+    names.voices = voices.clone();
     let mut parts = Vec::new();
     for prompt in summary_prompts(lines, &names) {
         parts.push(llm.ask(&prompt)?);
@@ -103,15 +109,18 @@ pub fn summarize(llm: &dyn Llm, lines: &[TranscriptLine]) -> Result<String> {
     }
 }
 
+/// A meeting waiting for a summary from the hub.
+pub struct Waiting {
+    pub id: String,
+    pub lines: Vec<TranscriptLine>,
+    pub voices: BTreeMap<u32, String>,
+}
+
 /// The oldest meeting that needs a summary from the hub: none from its
 /// computer, received at least `delay_ms` ago, and not tried in a day.
 /// Marks it as tried, so a crash or failure does not retry it at once.
-pub fn take_next(
-    conn: &Connection,
-    now_ms: i64,
-    delay_ms: i64,
-) -> Result<Option<(String, Vec<TranscriptLine>)>> {
-    let found: Option<(String, String)> = conn
+pub fn take_next(conn: &Connection, now_ms: i64, delay_ms: i64) -> Result<Option<Waiting>> {
+    let found: Option<(String, String, String)> = conn
         .query_row(
             "UPDATE meetings SET hub_summary_tried_at = ?1
              WHERE id = (
@@ -120,13 +129,13 @@ pub fn take_next(
                  AND line_count > 0 AND received_at <= ?2
                  AND (hub_summary_tried_at IS NULL OR hub_summary_tried_at <= ?3)
                ORDER BY received_at LIMIT 1)
-             RETURNING id, lines_json",
+             RETURNING id, lines_json, voices_json",
             params![now_ms, now_ms - delay_ms, now_ms - RETRY_AFTER_MS],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()
         .context("choosing a meeting to summarize")?;
-    let Some((id, lines_json)) = found else {
+    let Some((id, lines_json, voices_json)) = found else {
         return Ok(None);
     };
     let records: Vec<MeetingLineRecord> =
@@ -141,7 +150,8 @@ pub fn take_next(
             voice: l.voice,
         })
         .collect();
-    Ok(Some((id, lines)))
+    let voices = serde_json::from_str(&voices_json).context("reading voice names")?;
+    Ok(Some(Waiting { id, lines, voices }))
 }
 
 /// Stores a summary made by the hub.
@@ -162,10 +172,11 @@ pub fn run_once(
     now_ms: i64,
     delay_ms: i64,
 ) -> Result<Option<String>> {
-    let Some((id, lines)) = take_next(conn, now_ms, delay_ms)? else {
+    let Some(Waiting { id, lines, voices }) = take_next(conn, now_ms, delay_ms)? else {
         return Ok(None);
     };
-    let summary = summarize(llm, &lines).with_context(|| format!("summarizing meeting {id}"))?;
+    let summary =
+        summarize(llm, &lines, &voices).with_context(|| format!("summarizing meeting {id}"))?;
     save(conn, &id, &summary, model)?;
     Ok(Some(id))
 }
@@ -225,11 +236,48 @@ mod tests {
                         text: "On se voit jeudi.".into(),
                         voice: None,
                     }],
+                    voices: BTreeMap::new(),
                 }],
                 ..Default::default()
             },
         )
         .expect("push");
+    }
+
+    #[test]
+    fn the_hub_summary_uses_the_names_given_to_voices() {
+        let (mut conn, laptop) = setup();
+        let line = |voice, text: &str| MeetingLineRecord {
+            start_ms: 0,
+            end_ms: 1_000,
+            speaker: "others".into(),
+            text: text.into(),
+            voice: Some(voice),
+        };
+        sync::push(
+            &mut conn,
+            laptop,
+            &PushRequest {
+                meetings: vec![MeetingRecord {
+                    id: "m1".into(),
+                    title: "Revue".into(),
+                    started_at: 0,
+                    duration_ms: 2_000,
+                    updated_at: 1,
+                    summary: None,
+                    lines: vec![line(1, "On livre lundi."), line(2, "D'accord.")],
+                    voices: BTreeMap::from([(1, "Sarah".to_string())]),
+                }],
+                ..Default::default()
+            },
+        )
+        .expect("push");
+        received_long_ago(&conn);
+        let llm = fake(false);
+        run_once(&conn, &llm, "qwen", 10_000_000_000, 0).expect("run");
+        let asked = llm.asked.lock().expect("lock");
+        assert!(asked[0].contains("Sarah: On livre lundi."), "{}", asked[0]);
+        assert!(asked[0].contains("Speaker 2: D'accord."), "{}", asked[0]);
     }
 
     fn received_long_ago(conn: &Connection) {
