@@ -79,6 +79,9 @@ Open Notepad and use the transcribe shortcut.
 - [ ] On the laptop, with Hikaya running and connected: within five minutes (or after Sync now) the
       recording shows "Transcribed" on the phone, and the meeting is in Meetings on both, with
       **Room** lines and a summary if Ollama runs.
+- [ ] With "Tell speakers apart" on, record two people talking on the phone for two minutes: the
+      meeting shows Speaker 1 and Speaker 2 instead of Room. Name one on the laptop, sync: the
+      hub page shows the name.
 - [ ] Lock the iPhone screen during a recording, unlock it: the recording shows "Interrupted" or
       continues; "Send what was saved" turns what was uploaded into a meeting.
 
