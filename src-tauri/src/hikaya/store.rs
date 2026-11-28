@@ -308,7 +308,7 @@ impl LearningStore {
     /// Saves Hikaya's preferences.
     pub fn set_prefs(&self, prefs: Prefs) -> Result<()> {
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         for (key, on) in [
             ("voice_commands", prefs.voice_commands),
             ("adapt_to_app", prefs.adapt_to_app),
@@ -433,7 +433,7 @@ impl LearningStore {
     ) -> Result<Vec<LearnedSubstitution>> {
         let found = corrections::extract_substitutions(before, after);
         let mut conn = self.conn()?;
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         let now = chrono::Utc::now().timestamp();
         for substitution in &found {
             tx.execute(

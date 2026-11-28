@@ -163,7 +163,7 @@ pub fn migrate(conn: &mut Connection) -> Result<()> {
         MIGRATIONS.len()
     );
     for (index, sql) in MIGRATIONS.iter().enumerate().skip(applied) {
-        let tx = conn.transaction()?;
+        let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         tx.execute_batch(sql)
             .with_context(|| format!("applying migration {}", index + 1))?;
         tx.pragma_update(None, "user_version", (index + 1) as i64)?;
