@@ -38,6 +38,7 @@ const STRINGS = {
     you: "You",
     others: "Others",
     room: "Room",
+    voice: "Speaker {n}",
     hubSummary: "Summary written by the hub; your computer had not made one.",
     lines: "lines",
     record: "Record",
@@ -102,6 +103,7 @@ const STRINGS = {
     you: "Vous",
     others: "Autres",
     room: "Salle",
+    voice: "Intervenant {n}",
     hubSummary:
       "Résumé rédigé par le hub ; votre ordinateur n'en avait pas fait.",
     lines: "lignes",
@@ -377,7 +379,7 @@ async function openMeeting(id) {
         ? l.speaker
         : "others";
       who.className = `speaker ${speaker === "you" ? "you" : ""}`;
-      who.textContent = `${t(speaker)}:`;
+      who.textContent = `${speakerLabel(l, speaker, m.voices)}:`;
       li.append(time, who, document.createTextNode(l.text));
       lines.append(li);
     }
@@ -386,6 +388,13 @@ async function openMeeting(id) {
   } catch (error) {
     await handle(error);
   }
+}
+
+// A line split by speaker shows its voice's name, or its number.
+function speakerLabel(line, speaker, voices) {
+  if (line.voice === undefined || line.voice === null) return t(speaker);
+  const name = voices?.[String(line.voice)];
+  return name || t("voice").replace("{n}", String(line.voice));
 }
 
 function showMeeting(on) {
