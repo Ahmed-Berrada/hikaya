@@ -7,6 +7,12 @@ edition = "2021"
 license = "MIT"
 default-run = "handy"
 
+[features]
+# Hikaya: telling meeting speakers apart (ADR 0005). On in every release build;
+# the Nix package turns it off.
+default = ["speakers"]
+speakers = ["dep:speakrs"]
+
 [profile.dev]
 incremental = true # Compile your binary in smaller steps.
 
@@ -80,6 +86,10 @@ chrono = "0.4"
 rusqlite = { version = "0.41", features = ["bundled"] }
 hikaya-core = { path = "../crates/hikaya-core" }
 hikaya-foreground = { path = "../crates/hikaya-foreground" }
+# Telling speakers apart in meetings (ADR 0005): pyannote community-1 in Rust,
+# native CPU kernels, no ONNX Runtime. Models are downloaded on first use.
+# Optional because it needs Rust 1.96; the Nix package builds with an older one.
+speakrs = { version = "=0.8.0", default-features = false, features = ["cpu"], optional = true }
 hikaya-capture = { path = "../crates/hikaya-capture" }
 sha2 = "0.10"
 libc = "0.2"

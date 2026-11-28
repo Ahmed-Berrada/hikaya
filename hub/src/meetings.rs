@@ -214,12 +214,14 @@ mod tests {
                     end_ms: 30_000,
                     speaker: "others".into(),
                     text: "On décale la démo à jeudi ?".into(),
+                    voice: None,
                 },
                 MeetingLineRecord {
                     start_ms: 30_000,
                     end_ms: 60_000,
                     speaker: "you".into(),
                     text: "Oui, jeudi 14h.".into(),
+                    voice: None,
                 },
             ],
         }
