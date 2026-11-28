@@ -179,6 +179,40 @@ fn speaker_names(app: &AppHandle) -> SpeakerNames {
     }
 }
 
+/// Beta: splits the room by voice, as for a computer's meeting. Returns the
+/// new transcript when it was split; a failure is reported and the plain
+/// transcript kept.
+fn split_by_speaker(
+    app: &AppHandle,
+    store: &LearningStore,
+    meeting: i64,
+    title: &str,
+    samples: &[f32],
+) -> Option<Vec<TranscriptLine>> {
+    if !store.prefs().tell_speakers_apart {
+        return None;
+    }
+    match super::speakers::split_track(app, store, meeting, Speaker::Room, samples) {
+        Ok(voices) if voices >= 2 => match store.meeting_lines(meeting) {
+            Ok(lines) => Some(lines),
+            Err(e) => {
+                log::warn!("Meeting {meeting}: could not read the split transcript: {e:#}");
+                None
+            }
+        },
+        Ok(_) => None,
+        Err(e) => {
+            crate::hikaya::problems::report(
+                app,
+                crate::hikaya::problems::Problem::SpeakersFailed,
+                None,
+                format!("{title}: {e:#}"),
+            );
+            None
+        }
+    }
+}
+
 /// Downloads, decodes and transcribes one recording. Returns the meeting.
 fn transcribe(
     app: &AppHandle,
@@ -238,9 +272,12 @@ fn transcribe(
         ms(samples.len()),
         &lines,
     )?;
+    // The meeting is saved: from here a problem is only logged or reported,
+    // or the hub would hand the recording out again and it would be
+    // transcribed twice.
+    let lines = split_by_speaker(app, store, meeting, &recording.title, &samples).unwrap_or(lines);
+    drop(samples);
     // The phone cannot summarize, so the computer does it when it can.
-    // The meeting is saved: from here a problem is only logged, or the hub
-    // would hand the recording out again and it would be transcribed twice.
     match SummaryModel::from_settings(&crate::settings::get_settings(app)) {
         Ok(model) => match block_on(summarize(&model, &lines, &speaker_names(app))) {
             Ok(summary) => {

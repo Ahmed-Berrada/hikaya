@@ -139,6 +139,9 @@ impl LearningStore {
         let id = match existing {
             Some(id) => {
                 tx.execute("DELETE FROM meeting_lines WHERE meeting_id = ?1", [id])?;
+                // The new transcript has no voices yet; old names would
+                // land on whoever a later split numbers the same.
+                tx.execute("DELETE FROM meeting_voices WHERE meeting_id = ?1", [id])?;
                 id
             }
             None => {
@@ -522,7 +525,10 @@ mod tests {
         assert_eq!(detail.lines.len(), 1, "blank lines are dropped");
         assert_eq!(detail.lines[0].speaker, "room");
 
-        // Transcribed again after a lapsed claim: same meeting, new lines.
+        store.rename_voice(first, 1, "Sam").expect("name");
+
+        // Transcribed again after a lapsed claim: same meeting, new lines,
+        // and no names left over for voices a new split would renumber.
         let again = store
             .save_phone_meeting(
                 "rec1",
@@ -538,6 +544,7 @@ mod tests {
             "Bonjour Sam"
         );
         assert_eq!(store.list_meetings().expect("list").len(), 1);
+        assert!(store.voice_names(first).expect("names").is_empty());
 
         assert!(store
             .phone_completions()

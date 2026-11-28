@@ -1,9 +1,10 @@
 //! Telling speakers apart (ADR 0005, beta, off by default).
 //!
-//! After a meeting, the "Others" track (everyone the computer played) is
-//! split by voice with pyannote community-1 through `speakrs`, then each
-//! turn is transcribed on its own, so lines say "Speaker 2" instead of
-//! "Others". The user can name the voices in the meeting view.
+//! After a meeting, the "Others" track (everyone the computer played), or a
+//! phone recording's single "Room" track, is split by voice with pyannote
+//! community-1 through `speakrs`, then each turn is transcribed on its own,
+//! so lines say "Speaker 2" instead of "Others". The user can name the
+//! voices in the meeting view.
 //!
 //! The models (about 32 MB) are downloaded on first use from a pinned
 //! revision and checked byte for byte; nothing is bundled.
@@ -181,6 +182,20 @@ fn separate(audio: &[f32], models: &Path) -> Result<Vec<hikaya_core::diarize::Tu
 /// lines. Returns how many voices were found; with fewer than two the
 /// transcript is left as it was.
 pub fn split(app: &AppHandle, store: &LearningStore, id: i64, audio_dir: &Path) -> Result<u32> {
+    let audio = read_track(audio_dir)?;
+    split_track(app, store, id, Speaker::Others, &audio)
+}
+
+/// Splits one track of a finished meeting, given as 16 kHz mono audio, by
+/// speaker and replaces that track's lines. Returns how many voices were
+/// found; with fewer than two the transcript is left as it was.
+pub fn split_track(
+    app: &AppHandle,
+    store: &LearningStore,
+    id: i64,
+    speaker: Speaker,
+    audio: &[f32],
+) -> Result<u32> {
     let _one_at_a_time = BUSY.lock().unwrap_or_else(|e| e.into_inner());
     // Only a finished meeting: while one records or transcribes, its track is
     // still growing and new lines would land beside the split ones.
@@ -195,7 +210,6 @@ pub fn split(app: &AppHandle, store: &LearningStore, id: i64, audio_dir: &Path) 
     ) {
         bail!("the meeting is not finished yet");
     }
-    let audio = read_track(audio_dir)?;
     if audio.len() < MIN_TRACK_SECONDS * SAMPLE_RATE as usize {
         return Ok(0);
     }
@@ -204,7 +218,7 @@ pub fn split(app: &AppHandle, store: &LearningStore, id: i64, audio_dir: &Path) 
     }
     let models = ensure_models(app)?;
     let started = std::time::Instant::now();
-    let turns = separate(&audio, &models)?;
+    let turns = separate(audio, &models)?;
     let voices = voice_count(&turns);
     log::info!(
         "Meeting {id}: {voices} voice(s) in {:.0} s of audio, found in {:.0} s",
@@ -240,7 +254,7 @@ pub fn split(app: &AppHandle, store: &LearningStore, id: i64, audio_dir: &Path) 
         lines.push(TranscriptLine {
             start_ms: turn.start_ms,
             end_ms: turn.end_ms,
-            speaker: Speaker::Others,
+            speaker,
             text,
             voice: Some(turn.voice),
         });
@@ -252,14 +266,14 @@ pub fn split(app: &AppHandle, store: &LearningStore, id: i64, audio_dir: &Path) 
         &mut store
             .meeting_lines(id)?
             .iter()
-            .filter(|l| l.speaker == Speaker::Others),
+            .filter(|l| l.speaker == speaker),
     );
     let after = words(&mut lines.iter());
     if lines.is_empty() || (after as f64) < MIN_KEPT_WORDS * before as f64 {
         // The turns missed speech the first pass had: keep the transcript.
         bail!("the split kept {after} of {before} words; the transcript was kept as it was");
     }
-    store.replace_track_lines(id, Speaker::Others, &lines)?;
+    store.replace_track_lines(id, speaker, &lines)?;
     Ok(voices)
 }
 

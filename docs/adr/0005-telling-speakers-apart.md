@@ -91,7 +91,7 @@ into the app: speed and installer size on the Windows laptop, in CPU mode and in
 this CPU a 30-minute meeting takes about 20 minutes, which is acceptable for a background step
 after a meeting but not for the two-minute bar; the RTX 4070 should do it in seconds.
 
-## Built as a beta (2026-11-29)
+## Built as a beta (2026-11-28)
 
 Off by default: **Meetings → Tell speakers apart (beta)**. After a meeting, the "Others" track's
 30-second segments are joined, split by voice with `speakrs` (CPU), and each turn is transcribed
@@ -99,14 +99,15 @@ again; the track's lines are replaced in one transaction by one line per turn ("
 "Speaker 2"…), and fewer than two voices changes nothing. Voices can be named per meeting; the
 names go into summaries and exports. A past meeting whose audio is kept can be split from its view.
 The models are downloaded on first use from a pinned revision of `avencera/speakrs-models`, each
-file checked against its SHA-256. "You" is never split, as decided, and phone recordings ("Room")
-are not split yet.
+file checked against its SHA-256. "You" is never split, as decided. A phone recording's "Room"
+track is split the same way when the computer transcribes it, before its summary, so the summary
+can say who spoke. Its audio is not kept, so it cannot be split again later.
 
 On the ProBook the app's own path took 578 s for the first 300 s of ES2004a (3 voices, 26 turns)
 while the CPU was also building and testing, against 1.5× real time for the eval alone. To decide
 whether it can be on by default: the time on the laptop for a 30-minute call, and CUDA
-(`speakrs/cuda-rtx40`) if the CPU is too slow. Not yet synced: the names given to voices stay on
-the computer (lines keep their voice number on the hub).
+(`speakrs/cuda-rtx40`) if the CPU is too slow. The names given to voices go to the hub with the
+meeting; its viewer and fallback summary use them.
 
 ## Consequences
 
