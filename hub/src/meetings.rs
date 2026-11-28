@@ -2,9 +2,12 @@
 
 use crate::sync::PushError;
 use anyhow::{Context, Result};
-use hikaya_core::sync::{MeetingLineRecord, MeetingRecord, MAX_MEETING_LINES, MAX_TEXT_BYTES};
+use hikaya_core::sync::{
+    valid_voice_names, MeetingLineRecord, MeetingRecord, MAX_MEETING_LINES, MAX_TEXT_BYTES,
+};
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::Serialize;
+use std::collections::BTreeMap;
 
 /// Checks a meeting before anything is written.
 pub fn validate(meeting: &MeetingRecord) -> Result<(), PushError> {
@@ -21,6 +24,9 @@ pub fn validate(meeting: &MeetingRecord) -> Result<(), PushError> {
         .is_some_and(|s| s.len() > MAX_TEXT_BYTES)
     {
         return invalid("the summary is too long");
+    }
+    if !valid_voice_names(&meeting.voices) {
+        return invalid("a voice name is empty, too long or there are too many");
     }
     for line in &meeting.lines {
         if !matches!(line.speaker.as_str(), "you" | "others" | "room") {
@@ -55,6 +61,12 @@ pub fn apply(
         _ => {}
     }
     let lines_json = serde_json::to_string(&meeting.lines).context("encoding the transcript")?;
+    let voices: BTreeMap<u32, &str> = meeting
+        .voices
+        .iter()
+        .map(|(voice, name)| (*voice, name.trim()))
+        .collect();
+    let voices_json = serde_json::to_string(&voices).context("encoding voice names")?;
     let transcript = meeting
         .lines
         .iter()
@@ -63,10 +75,11 @@ pub fn apply(
         .join("\n");
     tx.execute(
         "INSERT INTO meetings (id, device_id, title, started_at, duration_ms, updated_at, summary,
-                               lines_json, transcript, line_count, received_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, strftime('%s','now') * 1000)
+                               lines_json, transcript, line_count, voices_json, received_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, strftime('%s','now') * 1000)
          ON CONFLICT (id) DO UPDATE SET title = ?3, started_at = ?4, duration_ms = ?5,
-           updated_at = ?6, summary = ?7, lines_json = ?8, transcript = ?9, line_count = ?10",
+           updated_at = ?6, summary = ?7, lines_json = ?8, transcript = ?9, line_count = ?10,
+           voices_json = ?11",
         params![
             meeting.id,
             device,
@@ -77,7 +90,8 @@ pub fn apply(
             meeting.summary,
             lines_json,
             transcript,
-            meeting.lines.len() as i64
+            meeting.lines.len() as i64,
+            voices_json
         ],
     )
     .context("saving a meeting")?;
@@ -106,6 +120,8 @@ pub struct MeetingDetailView {
     /// Whether `summary` was made by the hub's fallback model.
     pub summary_by_hub: bool,
     pub lines: Vec<MeetingLineRecord>,
+    /// Names given to voices, by number.
+    pub voices: BTreeMap<u32, String>,
 }
 
 const COLUMNS: &str = "m.id, v.name, m.title, m.started_at, m.duration_ms,
@@ -160,7 +176,8 @@ pub fn detail(conn: &Connection, id: &str) -> Result<Option<MeetingDetailView>> 
     let found = conn
         .query_row(
             &format!(
-                "SELECT {COLUMNS}, nullif(m.summary, ''), m.lines_json, m.hub_summary FROM meetings m
+                "SELECT {COLUMNS}, nullif(m.summary, ''), m.lines_json, m.hub_summary,
+                        m.voices_json FROM meetings m
                  JOIN devices v ON v.id = m.device_id WHERE m.id = ?1"
             ),
             params![id],
@@ -170,11 +187,12 @@ pub fn detail(conn: &Connection, id: &str) -> Result<Option<MeetingDetailView>> 
                     row.get::<_, Option<String>>(7)?,
                     row.get::<_, String>(8)?,
                     row.get::<_, Option<String>>(9)?,
+                    row.get::<_, String>(10)?,
                 ))
             },
         )
         .optional()?;
-    let Some((meeting, summary, lines_json, hub_summary)) = found else {
+    let Some((meeting, summary, lines_json, hub_summary, voices_json)) = found else {
         return Ok(None);
     };
     let summary_by_hub = summary.is_none() && hub_summary.is_some();
@@ -183,6 +201,7 @@ pub fn detail(conn: &Connection, id: &str) -> Result<Option<MeetingDetailView>> 
         summary: summary.or(hub_summary),
         summary_by_hub,
         lines: serde_json::from_str(&lines_json).context("reading a stored transcript")?,
+        voices: serde_json::from_str(&voices_json).context("reading voice names")?,
     }))
 }
 
@@ -224,6 +243,7 @@ mod tests {
                     voice: None,
                 },
             ],
+            voices: BTreeMap::new(),
         }
     }
 
@@ -268,6 +288,27 @@ mod tests {
         assert_eq!(found.meeting.device, "laptop");
         assert_eq!(found.lines.len(), 2);
         assert_eq!(found.lines[1].speaker, "you");
+        assert!(found.voices.is_empty());
+    }
+
+    #[test]
+    fn voice_names_are_stored_and_replaced_with_the_meeting() {
+        let (mut conn, laptop, _) = setup();
+        let mut split = meeting("m1", 10, "Point");
+        split.lines[0].voice = Some(2);
+        split.voices.insert(2, "  Sarah ".into());
+        push(&mut conn, laptop, vec![split]).expect("push");
+        let found = detail(&conn, "m1").expect("detail").expect("found");
+        assert_eq!(found.lines[0].voice, Some(2));
+        assert_eq!(found.voices.get(&2).map(String::as_str), Some("Sarah"));
+
+        // Split again: the old names go with the old voices.
+        push(&mut conn, laptop, vec![meeting("m1", 20, "Point")]).expect("newer");
+        assert!(detail(&conn, "m1")
+            .expect("d")
+            .expect("f")
+            .voices
+            .is_empty());
     }
 
     #[test]
@@ -317,7 +358,9 @@ mod tests {
         no_title.lines.clear();
         let mut backwards = meeting("m3", 1, "x");
         backwards.lines[0].end_ms = -1;
-        for m in [bad_speaker, no_title, backwards] {
+        let mut blank_voice = meeting("m4", 1, "x");
+        blank_voice.voices.insert(1, " ".into());
+        for m in [bad_speaker, no_title, backwards, blank_voice] {
             assert!(matches!(
                 push(&mut conn, laptop, vec![m]),
                 Err(PushError::Invalid(..))

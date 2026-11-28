@@ -65,7 +65,22 @@ const seed = async (request: APIRequestContext) => {
               speaker: "you",
               text: "Oui, jeudi 14h.",
             },
+            {
+              start_ms: 60000,
+              end_ms: 70000,
+              speaker: "others",
+              voice: 1,
+              text: "Parfait pour moi.",
+            },
+            {
+              start_ms: 70000,
+              end_ms: 80000,
+              speaker: "others",
+              voice: 2,
+              text: "Moi aussi.",
+            },
           ],
+          voices: { "1": "Sarah" },
         },
       ],
     },
@@ -132,7 +147,7 @@ test("lists, searches and opens meetings", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: /Point produit/ }),
   ).toBeVisible();
-  await expect(page.getByText(/31:05 · laptop · 2 lines/)).toBeVisible();
+  await expect(page.getByText(/31:05 · laptop · 4 lines/)).toBeVisible();
 
   await page.getByRole("searchbox").fill("sarah");
   await expect(
@@ -156,6 +171,13 @@ test("lists, searches and opens meetings", async ({ page }) => {
   );
   await expect(page.locator("#meeting-lines li").nth(1)).toContainText(
     "00:30You:Oui, jeudi 14h.",
+  );
+  // Lines split by speaker show the name given, or the voice's number.
+  await expect(page.locator("#meeting-lines li").nth(2)).toContainText(
+    "01:00Sarah:Parfait pour moi.",
+  );
+  await expect(page.locator("#meeting-lines li").nth(3)).toContainText(
+    "01:10Speaker 2:Moi aussi.",
   );
 
   await page.getByRole("button", { name: "← All meetings" }).click();

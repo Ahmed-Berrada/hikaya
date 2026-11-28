@@ -354,7 +354,7 @@ impl LearningStore {
             )?;
         }
         tx.execute(
-            "UPDATE meetings SET updated_at = ?2, synced = 0 WHERE id = ?1",
+            "UPDATE meetings SET updated_at = max(?2, updated_at + 1), synced = 0 WHERE id = ?1",
             params![id, now_ms()],
         )?;
         tx.commit()?;
@@ -397,7 +397,7 @@ impl LearningStore {
             )?;
         }
         tx.execute(
-            "UPDATE meetings SET updated_at = ?2, synced = 0 WHERE id = ?1",
+            "UPDATE meetings SET updated_at = max(?2, updated_at + 1), synced = 0 WHERE id = ?1",
             params![id, now_ms()],
         )?;
         tx.commit()?;

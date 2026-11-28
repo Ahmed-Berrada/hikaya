@@ -5,6 +5,7 @@
 //! in milliseconds, from the device's clock.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// Most records a device may send in one push. Larger backlogs are sent in
 /// several pushes.
@@ -164,6 +165,26 @@ pub struct MeetingRecord {
     pub summary: Option<String>,
     /// The transcript, in order.
     pub lines: Vec<MeetingLineRecord>,
+    /// Names given to voices ("Sarah" for voice 2), for lines split by
+    /// speaker. A voice without a name shows as its number.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub voices: BTreeMap<u32, String>,
+}
+
+/// Most named voices one meeting may carry.
+pub const MAX_VOICE_NAMES: usize = 50;
+/// Longest voice name, in bytes.
+pub const MAX_VOICE_NAME_BYTES: usize = 100;
+
+/// Whether a meeting's voice names can be stored: few enough, each one
+/// non-empty, short and on one line.
+pub fn valid_voice_names(voices: &BTreeMap<u32, String>) -> bool {
+    voices.len() <= MAX_VOICE_NAMES
+        && voices.values().all(|name| {
+            !name.trim().is_empty()
+                && name.len() <= MAX_VOICE_NAME_BYTES
+                && !name.chars().any(char::is_control)
+        })
 }
 
 /// Most transcript lines one meeting may carry (about 20 hours of meeting).
@@ -268,6 +289,44 @@ mod tests {
         let pulled: PullResponse =
             serde_json::from_str(r#"{"rules":[],"cursor":3}"#).expect("valid pull");
         assert!(pulled.words.is_empty());
+    }
+
+    #[test]
+    fn voice_names_travel_with_a_meeting_and_may_be_absent() {
+        let old: MeetingRecord = serde_json::from_str(
+            r#"{"id":"m1","title":"Standup","started_at":1,"duration_ms":2,"updated_at":3,
+                "lines":[{"start_ms":0,"end_ms":1,"speaker":"others","text":"hi"}]}"#,
+        )
+        .expect("a meeting from an older app");
+        assert!(old.voices.is_empty());
+        assert!(!serde_json::to_string(&old)
+            .expect("encode")
+            .contains("voices"));
+
+        let mut named = old;
+        named.voices.insert(2, "Sarah".into());
+        let json = serde_json::to_string(&named).expect("encode");
+        assert!(json.contains(r#""voices":{"2":"Sarah"}"#));
+        let back: MeetingRecord = serde_json::from_str(&json).expect("decode");
+        assert_eq!(back, named);
+    }
+
+    #[test]
+    fn voice_names_are_checked() {
+        let names = |pairs: &[(u32, &str)]| -> BTreeMap<u32, String> {
+            pairs.iter().map(|(v, n)| (*v, n.to_string())).collect()
+        };
+        assert!(valid_voice_names(&names(&[(1, "Sarah"), (2, "Jean-Luc")])));
+        assert!(!valid_voice_names(&names(&[(1, "  ")])));
+        assert!(!valid_voice_names(&names(&[(1, "a\nb")])));
+        assert!(!valid_voice_names(&names(&[(
+            1,
+            &"x".repeat(MAX_VOICE_NAME_BYTES + 1)
+        )])));
+        let many: BTreeMap<u32, String> = (0..=MAX_VOICE_NAMES as u32)
+            .map(|v| (v, "x".into()))
+            .collect();
+        assert!(!valid_voice_names(&many));
     }
 
     #[test]

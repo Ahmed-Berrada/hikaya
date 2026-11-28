@@ -485,6 +485,7 @@ impl LearningStore {
                         updated_at: row.get(5)?,
                         summary: row.get(6)?,
                         lines: Vec::new(),
+                        voices: Default::default(),
                     },
                 ))
             })?
@@ -492,6 +493,7 @@ impl LearningStore {
         drop(conn);
         let mut meetings = Vec::with_capacity(finished.len());
         for (id, mut meeting) in finished {
+            meeting.voices = self.voice_names(id)?;
             meeting.lines = self
                 .meeting_lines(id)?
                 .into_iter()
@@ -1699,6 +1701,14 @@ mod tests {
             hub.meetings.lock().expect("lock")[0].summary.as_deref(),
             Some("## TL;DR\nDémo jeudi.")
         );
+
+        // A voice named after a split goes to the hub with the meeting.
+        store.rename_voice(id, 2, "Sarah").expect("name");
+        assert_eq!(store.pending_count().expect("pending"), 1);
+        sync_once(&store, &hub).await.expect("sync");
+        let sent = hub.meetings.lock().expect("lock");
+        let last = sent.last().expect("sent");
+        assert_eq!(last.voices.get(&2).map(String::as_str), Some("Sarah"));
     }
 
     #[test]
