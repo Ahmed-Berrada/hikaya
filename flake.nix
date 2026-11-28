@@ -90,6 +90,9 @@
 
             cargoRoot = "src-tauri";
             buildAndTestSubdir = "src-tauri";
+            # Hikaya: telling speakers apart (the "speakers" feature) needs a
+            # newer Rust than this nixpkgs has.
+            buildNoDefaultFeatures = true;
             tauriBundleType = "deb";
 
             cargoLock = {

@@ -223,6 +223,7 @@ mod tests {
                         end_ms: 30_000,
                         speaker: "room".into(),
                         text: "On se voit jeudi.".into(),
+                        voice: None,
                     }],
                 }],
                 ..Default::default()

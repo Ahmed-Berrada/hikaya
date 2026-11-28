@@ -12,7 +12,9 @@ use super::segments::SAMPLE_RATE;
 use crate::hikaya::store::LearningStore;
 use crate::managers::transcription::TranscriptionManager;
 use anyhow::{anyhow, bail, Context, Result};
-use hikaya_core::diarize::{parse_rttm, turns, voice_count};
+use hikaya_core::diarize::voice_count;
+#[cfg(feature = "speakers")]
+use hikaya_core::diarize::{parse_rttm, turns};
 use hikaya_core::meeting::{Speaker, TranscriptLine};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
@@ -158,6 +160,13 @@ fn ms_to_sample(ms: i64) -> usize {
 }
 
 /// The turns of each voice in a 16 kHz mono track.
+#[cfg(not(feature = "speakers"))]
+fn separate(_audio: &[f32], _models: &Path) -> Result<Vec<hikaya_core::diarize::Turn>> {
+    bail!("this build of Hikaya cannot tell speakers apart")
+}
+
+/// The turns of each voice in a 16 kHz mono track.
+#[cfg(feature = "speakers")]
 fn separate(audio: &[f32], models: &Path) -> Result<Vec<hikaya_core::diarize::Turn>> {
     let mut pipeline =
         speakrs::OwnedDiarizationPipeline::from_dir(models, speakrs::ExecutionMode::Cpu)
