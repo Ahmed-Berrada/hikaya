@@ -63,7 +63,7 @@ Done: correction mining, rule proposals, replacement rules, EN+FR filler removal
 cleanup prompt with a guard against translation, the user's vocabulary (custom words and rule
 replacements) in that prompt, and the stats panel. Left: aliases for the custom-words dictionary.
 
-### v0.3: Hub, vault and sync (mostly done, in 0.2.0)
+### v0.3: Hub, vault and sync (done, in 0.2.0)
 
 - Rust (axum) service in Docker, reachable only over a private network (e.g. Tailscale), with
   per-device tokens.
@@ -74,8 +74,9 @@ replacements) in that prompt, and the stats panel. Left: aliases for the custom-
 
 Done: vault and locked state, device tokens, sync of dictations, rules, corrections and the
 custom-words dictionary, search, web viewer, encrypted snapshots in the nightly backup, Docker
-deployment on the home server. Left: `age` encryption for audio (no audio is synced yet; it
-comes with meetings).
+deployment on the home server. Audio: meetings sync as text only; phone recordings wait on the
+hub as rows of the encrypted database (ADR 0004) and are deleted once transcribed, so `age` is
+not needed.
 
 ### v0.4: Meetings (done, pending the Windows check)
 
