@@ -38,6 +38,19 @@ v4's failures were all translations of one half of a mixed sentence, or of a sho
 sentence into French; the guard caught every one. v5's one failure (`vocab-person-name`) leaves
 "a med" as spoken; no wrong text reached the user with either prompt.
 
+Other models with prompt v5, on the same 25 cases (2026-11-30, CPU, temperature 0), to choose
+what to recommend for a laptop GPU:
+
+| Model                 | Passed  | Wrong text kept by the guard | Pasted as spoken |
+| --------------------- | ------- | ---------------------------- | ---------------- |
+| `qwen3:4b-instruct`   | 24 / 25 | 0                            | 0                |
+| `qwen2.5:7b-instruct` | 21 / 25 | 2                            | 2                |
+| `gemma3:4b`           | 20 / 25 | 2                            | 3                |
+
+The larger or different models translated or dropped a mixed sentence's joining word ("and the
+invoice" became "et l'invoice"), and one kept an "euh". `qwen3:4b-instruct` stays the
+recommendation.
+
 Earlier, on the first 12 cases:
 
 Measured on 2026-11-16 with `qwen3:4b-instruct` (Q4, CPU, Ollama 0.40.16), temperature 0.
