@@ -44,7 +44,7 @@ Ship a small version, use it daily, then fix what hurts. Each phase ends with a 
 ## Phases
 
 Status as of 2026-11-29: v0.1–v0.4, phone recording (v0.5) and Flow-grade dictation (v0.6) are
-built and tested on Linux, with telling speakers apart as a beta; 0.6.1 is the build waiting for the
+built and tested on Linux, with telling speakers apart as a beta; 0.6.2 is the build waiting for the
 first Windows test. The hub runs on
 the owner's home server. Model accuracy is measured in [BASELINE.md](BASELINE.md).
 
