@@ -52,6 +52,8 @@ Open Notepad and use the transcribe shortcut.
 - [ ] Speakers (beta): Meetings → turn on "Tell speakers apart". Record a call with two or more
       other people for ten minutes and stop. The first time, about 32 MB downloads. Time how long
       until the transcript shows Speaker 1, Speaker 2: \_\_\_ min. Name one: the summary uses it.
+      In the log (About → Log Directory), the line "Speakers told apart with Cuda in … s" means
+      the GPU was used: \_\_\_ s. "…using the processor" instead: copy the reason into an issue.
 
 ## Learning
 

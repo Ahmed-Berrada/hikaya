@@ -120,6 +120,9 @@ tauri-plugin-single-instance = "2.3.2"
 tauri-plugin-updater = "2.10.1"
 
 [target.'cfg(windows)'.dependencies]
+# Hikaya: on Windows, speakers are also told apart on an NVIDIA GPU when one is
+# there (ADR 0005). Only the driver is needed; the app falls back to the CPU.
+speakrs = { version = "=0.8.0", default-features = false, features = ["cpu", "cuda"], optional = true }
 # Used to reach ICoreWebView2Settings3 through the webview's controller
 # (disabling browser accelerator keys in the main window). Must match the
 # version wry links against so the COM types are identical.

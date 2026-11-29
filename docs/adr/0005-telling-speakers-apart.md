@@ -105,14 +105,22 @@ can say who spoke. Its audio is not kept, so it cannot be split again later.
 
 On the ProBook the app's own path took 578 s for the first 300 s of ES2004a (3 voices, 26 turns)
 while the CPU was also building and testing, against 1.5× real time for the eval alone. To decide
-whether it can be on by default: the time on the laptop for a 30-minute call, and CUDA
-(`speakrs/cuda-rtx40`) if the CPU is too slow. The names given to voices go to the hub with the
-meeting; its viewer and fallback summary use them.
+whether it can be on by default: the time on the laptop for a 30-minute call. The names given to
+voices go to the hub with the meeting; its viewer and fallback summary use them.
+
+On Windows the app is built with `speakrs/cuda` as well (2026-11-29): it tries the NVIDIA GPU
+first and falls back to the CPU when the GPU cannot load or fails. `speakrs` reports an hour of
+audio in about 2 s on an RTX 4090, against about 1.5× real time on the ProBook's CPU. The `cuda`
+feature carries speakrs's own kernels for every GPU from the RTX 20 series and needs only the
+driver; it would load cuDNN 9 and cuBLAS 12 only for a layer without a kernel, which the RTX 40
+series does not have. Its author notes that the Windows CUDA build passes CI but had not run on a
+GPU yet, so the first run on the laptop is the test, and the fallback keeps the CPU path.
 
 ## Consequences
 
 - Summaries and action items can name people, and exports become readable for calls with several
   people.
 - No second runtime: `speakrs` runs on its own CPU kernels (27 more crates in the app, mostly
-  `ndarray` and `rayon`); CUDA would add the NVIDIA libraries, loaded at run time.
+  `ndarray` and `rayon`). CUDA on Windows uses the NVIDIA driver already installed; no CUDA
+  toolkit or cuDNN is shipped.
 - Echo removal (ADR 0003) still works on tracks, before diarization, so it is unaffected.
