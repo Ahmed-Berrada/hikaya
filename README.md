@@ -2,18 +2,31 @@
 
 **Local-first dictation and meeting notes. Speak, and it types. Record a meeting, and you get the raw transcript and a summary. Everything stays on your machine.**
 
-Hikaya (حكاية, Darija for "a story, a telling") is a fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais. It adds:
+Hikaya (حكاية, Darija for "a story, a telling") is a fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais. Handy provides the dictation app itself (Tauri shell, audio, speech-to-text, paste), and Hikaya builds on it. Many thanks to CJ Pais and Handy's contributors.
 
-- **A learning loop**: a personal dictionary and replacement rules mined from your corrections.
-- **Meeting notes**: mic and system audio, a raw diarized transcript, and a local LLM summary.
-- **English, French and mixed EN/FR** as first-class languages.
-- **An optional self-hosted hub** that syncs your devices and adds phone capture.
+## What Hikaya adds over Handy
 
-**Platforms:** Windows x64 is the main target. Linux builds are published too. There are no macOS
-builds. iPhone support is planned as a web app served by your own hub.
+The roadmap has the detail: [docs/hikaya/ROADMAP.md](docs/hikaya/ROADMAP.md). Decisions are in [docs/adr/](docs/adr/). The Hikaya code lives apart from Handy's, in `crates/hikaya-core` (text logic, no Tauri), `crates/hikaya-capture` (meeting audio), `crates/hikaya-foreground` (active app), `src-tauri/src/hikaya/`, and `hub/`.
 
-> **Status:** early development. The app currently behaves like upstream Handy; see the
-> [roadmap](docs/hikaya/ROADMAP.md) and [architecture decisions](docs/adr/).
+**Built and tested on Linux (version 0.5.0):**
+
+- **Learning loop**: edit a past dictation and Hikaya stores the word-level correction. A substitution seen twice becomes a proposed replacement rule. Rules, a custom-words dictionary and recent corrections feed the cleanup. Dictation stats are on the Learning screen.
+- **English, French and mixed EN/FR**: filler-word removal and a cleanup prompt that guards against translating.
+- **Voice commands and snippets**: "new line" / "à la ligne", "new paragraph", "delete that", and short spoken cues that type a saved text.
+- **Command mode**: select text, say what to do ("make it shorter"), and the selection is replaced.
+- **Meeting notes**: microphone and system audio as two tracks, crash-safe recording, live transcription, echo removal, a summary, Markdown and SRT export, a tray indicator with Stop.
+- **Telling speakers apart (beta, off by default)**: splits others' speech by speaker for meetings and phone recordings, with names you give voices (ADR 0005).
+- **Optional self-hosted hub** (`hub/`, Docker): an encrypted store that syncs dictations, rules, the dictionary, snippets and meetings between your devices, with a web viewer and encrypted backups. It is reachable only over a private network.
+- **Phone recording**: record in the hub's web viewer on a phone; the desktop app transcribes it on its next sync.
+
+**Not finished:**
+
+- The Windows build has not yet had a hand check: meeting capture (WASAPI loopback), app-aware cleanup (Windows only) and command mode still need trying there.
+- Phone recording is tested end to end on Linux only, not yet on a real iPhone. The iOS Shortcut is a guide ([docs/hikaya/IOS_SHORTCUT.md](docs/hikaya/IOS_SHORTCUT.md)), not a shipped feature.
+- Aliases for the custom-words dictionary are not done.
+- There are no macOS builds.
+
+**Platforms:** Windows x64 is the main target. Linux builds are published too.
 
 ---
 

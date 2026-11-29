@@ -229,6 +229,12 @@ impl LearningStore {
     pub fn open(db_path: &Path) -> Result<Self> {
         let mut conn =
             Connection::open(db_path).with_context(|| format!("opening {}", db_path.display()))?;
+        // Write-ahead logging lets readers and the one writer work together,
+        // so concurrent writers queue on the lock rather than fail. The mode
+        // is stored in the database file.
+        conn.busy_timeout(std::time::Duration::from_secs(30))?;
+        conn.pragma_update(None, "journal_mode", "WAL")
+            .context("enabling write-ahead logging")?;
         Migrations::new(MIGRATIONS.to_vec())
             .to_latest(&mut conn)
             .context("migrating the learning database")?;
@@ -250,7 +256,12 @@ impl LearningStore {
     }
 
     pub(super) fn conn(&self) -> Result<Connection> {
-        Ok(Connection::open(&self.db_path)?)
+        let conn = Connection::open(&self.db_path)?;
+        // Several connections write at once (UI, sync worker, meeting
+        // threads). Wait for the lock for longer than a slow disk's fsync
+        // instead of failing with "database is locked".
+        conn.busy_timeout(std::time::Duration::from_secs(30))?;
+        Ok(conn)
     }
 
     pub(super) fn refresh_active(&self) -> Result<()> {
