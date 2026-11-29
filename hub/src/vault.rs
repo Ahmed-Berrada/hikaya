@@ -203,7 +203,25 @@ fn derive_key(passphrase: &str, header: &VaultHeader) -> Result<VaultKey> {
     Ok(key)
 }
 
+/// Lets SQLCipher set itself up on one thread. Its setup runs on the first
+/// encrypted connection of the process; two threads racing through it once
+/// made one fail with "sqlcipher not initialized" (seen on CI, where the
+/// tests open vaults in parallel). Any later connection waits for this.
+fn sqlcipher_ready() {
+    static READY: std::sync::Once = std::sync::Once::new();
+    READY.call_once(|| {
+        let warmed = Connection::open_in_memory().and_then(|conn| {
+            conn.execute_batch("PRAGMA key = 'warm-up'; SELECT count(*) FROM sqlite_master;")
+        });
+        if let Err(e) = warmed {
+            // The real connection will report a real problem.
+            tracing::warn!("SQLCipher warm-up failed: {e}");
+        }
+    });
+}
+
 fn open_encrypted(path: &Path, key: &VaultKey) -> Result<Connection> {
+    sqlcipher_ready();
     let conn = Connection::open(path).with_context(|| format!("opening {}", path.display()))?;
     let hex: Zeroizing<String> = Zeroizing::new(key.iter().map(|b| format!("{b:02x}")).collect());
     // A raw key: SQLCipher uses it as is, with no second key derivation.
