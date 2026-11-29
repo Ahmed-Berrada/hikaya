@@ -166,15 +166,35 @@ fn separate(_audio: &[f32], _models: &Path) -> Result<Vec<hikaya_core::diarize::
     bail!("this build of Hikaya cannot tell speakers apart")
 }
 
-/// The turns of each voice in a 16 kHz mono track.
+/// The turns of each voice in a 16 kHz mono track. On Windows an NVIDIA GPU
+/// is tried first, hundreds of times faster; without one, or if it fails,
+/// the processor does it.
 #[cfg(feature = "speakers")]
 fn separate(audio: &[f32], models: &Path) -> Result<Vec<hikaya_core::diarize::Turn>> {
-    let mut pipeline =
-        speakrs::OwnedDiarizationPipeline::from_dir(models, speakrs::ExecutionMode::Cpu)
-            .map_err(|e| anyhow!("loading the speaker models: {e}"))?;
+    #[cfg(windows)]
+    match separate_with(audio, models, speakrs::ExecutionMode::Cuda) {
+        Ok(turns) => return Ok(turns),
+        Err(e) => log::info!("Speakers on the GPU unavailable, using the processor: {e:#}"),
+    }
+    separate_with(audio, models, speakrs::ExecutionMode::Cpu)
+}
+
+#[cfg(feature = "speakers")]
+fn separate_with(
+    audio: &[f32],
+    models: &Path,
+    mode: speakrs::ExecutionMode,
+) -> Result<Vec<hikaya_core::diarize::Turn>> {
+    let started = std::time::Instant::now();
+    let mut pipeline = speakrs::OwnedDiarizationPipeline::from_dir(models, mode)
+        .map_err(|e| anyhow!("loading the speaker models ({mode:?}): {e}"))?;
     let result = pipeline
         .run(audio)
-        .map_err(|e| anyhow!("telling the speakers apart: {e}"))?;
+        .map_err(|e| anyhow!("telling the speakers apart ({mode:?}): {e}"))?;
+    log::info!(
+        "Speakers told apart with {mode:?} in {:.1} s",
+        started.elapsed().as_secs_f64()
+    );
     Ok(turns(&parse_rttm(&result.rttm("meeting"))))
 }
 
