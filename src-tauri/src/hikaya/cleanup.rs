@@ -18,6 +18,7 @@ const EARLIER: &[&str] = &[
     include_str!("cleanup_prompt.v1.txt"),
     include_str!("cleanup_prompt.v2.txt"),
     include_str!("cleanup_prompt.v3.txt"),
+    include_str!("cleanup_prompt.v4.txt"),
 ];
 
 /// The current built-in prompt when `prompt` is an unedited earlier one.
@@ -136,7 +137,9 @@ mod tests {
         let empty = with_context(PROMPT, None);
         assert!(!empty.contains("${context}"));
         assert!(!empty.contains("\n\n\n"));
-        assert!(empty.trim_end().ends_with("Return only the cleaned text."));
+        // The transcript comes last, after the instructions.
+        assert!(empty.contains("Return only the cleaned text.\n\n<transcript>"));
+        assert!(empty.trim_end().ends_with("</transcript>"));
     }
 
     #[test]
