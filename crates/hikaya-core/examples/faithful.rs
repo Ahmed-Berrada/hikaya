@@ -6,7 +6,9 @@ use std::io::BufRead;
 
 fn main() {
     for line in std::io::stdin().lock().lines() {
-        let Ok(line) = line else { std::process::exit(2) };
+        let Ok(line) = line else {
+            std::process::exit(2)
+        };
         let pair: serde_json::Value = match serde_json::from_str(&line) {
             Ok(value) => value,
             Err(_) => std::process::exit(2),
