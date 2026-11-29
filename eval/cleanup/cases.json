@@ -137,5 +137,39 @@
     "input": "euh on se voit demain à dix heures, and bring the slides",
     "keep": ["on se voit demain", "and bring the slides"],
     "drop": ["euh", "apporte", "we meet"]
+  },
+  {
+    "id": "en-then-fr-2",
+    "input": "uh the tests are passing now, mais euh je préfère attendre la review de Julie",
+    "keep": ["the tests are passing", "je préfère attendre la review"],
+    "drop": ["but I prefer", "les tests"]
+  },
+  {
+    "id": "fr-then-en-2",
+    "input": "euh j'ai fini la maquette hier soir, so we can show it to the team on monday",
+    "keep": ["j'ai fini la maquette", "we can show it to the team"],
+    "drop": ["on peut", "I finished"]
+  },
+  {
+    "id": "fr-question-mixed",
+    "input": "tu sais euh si le serveur est up, or should I restart it",
+    "keep": ["si le serveur est up", "should I restart it"],
+    "drop": ["ou dois-je", "do you know"]
+  },
+  {
+    "id": "en-long",
+    "input": "so um the main thing for this sprint is the login page and uh the password reset flow and we also need to fix the crash on android",
+    "keep": ["the login page", "password reset", "the crash on Android"],
+    "drop": ["la page"]
+  },
+  {
+    "id": "fr-long",
+    "input": "alors euh pour la semaine prochaine on doit finir le rapport et heu préparer la présentation pour le comité de direction",
+    "keep": [
+      "on doit finir le rapport",
+      "préparer la présentation",
+      "comité de direction"
+    ],
+    "drop": ["we need", "the report"]
   }
 ]

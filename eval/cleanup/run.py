@@ -13,6 +13,7 @@ is issue #6: mixed English/French must never be translated.
 Standard library only. Exit code 1 if any case fails.
 """
 import argparse
+import subprocess
 import json
 import pathlib
 import sys
@@ -49,6 +50,36 @@ def check(case, output):
     return missing, leaked
 
 
+def guard(pairs):
+    """The app's verdict for each (original, cleaned) pair, from hikaya-core."""
+    crate = pathlib.Path(__file__).resolve().parents[2] / "crates" / "hikaya-core"
+    lines = "".join(json.dumps({"original": o, "cleaned": c}) + "\n" for o, c in pairs)
+    done = subprocess.run(
+        ["cargo", "run", "-q", "--example", "faithful"],
+        cwd=crate, input=lines, capture_output=True, text=True, check=True,
+    )
+    return [line == "true" for line in done.stdout.splitlines()]
+
+
+def report_guard(cases, results):
+    """What the user gets: the cleanup when the guard keeps it, else the transcript."""
+    verdicts = guard([(c["input"], r["output"]) for c, r in zip(cases, results)])
+    wrong, pasted = 0, 0
+    print("\nWith the app's guard (a rejected cleanup is pasted as spoken):")
+    for case, result, kept in zip(cases, results, verdicts):
+        result["guard_kept"] = kept
+        if not kept:
+            pasted += 1
+        if kept and not result["ok"]:
+            wrong += 1
+            print(f"WRONG {case['id']:<26} the guard kept a failed cleanup")
+        elif not kept and result["ok"]:
+            print(f"RAW   {case['id']:<26} a good cleanup was rejected")
+        elif not kept:
+            print(f"RAW   {case['id']:<26} a failed cleanup was rejected")
+    print(f"{wrong} wrong text reached the user; {pasted} pasted as spoken")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--prompt", type=pathlib.Path, default=DEFAULT_PROMPT)
@@ -57,6 +88,11 @@ def main():
     parser.add_argument("--base-url", default="http://127.0.0.1:11434/v1")
     parser.add_argument("--timeout", type=float, default=180)
     parser.add_argument("--json", type=pathlib.Path, help="also write the results to this file")
+    parser.add_argument(
+        "--guard",
+        action="store_true",
+        help="also run the app's faithfulness guard: a rejected cleanup is pasted as spoken",
+    )
     args = parser.parse_args()
 
     template = args.prompt.read_text(encoding="utf-8")
@@ -85,6 +121,8 @@ def main():
             print(f"      must not appear: {leaked}")
 
     print(f"\n{len(cases) - failures}/{len(cases)} passed with {args.model} and {args.prompt.name}")
+    if args.guard:
+        report_guard(cases, results)
     if args.json:
         args.json.write_text(json.dumps({"model": args.model, "prompt": str(args.prompt), "results": results}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return 1 if failures else 0

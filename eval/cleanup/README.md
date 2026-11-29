@@ -22,6 +22,24 @@ So a `FAIL` here means "the model got it wrong", not "the user got wrong text".
 
 ## Results so far
 
+`--guard` also runs the app's faithfulness check (`hikaya-core::faithful`, through
+`cargo run --example faithful`). It reports what the user gets: a cleanup the check rejects is
+pasted as spoken, so a rejected failure costs the cleanup, not the text.
+
+Measured on 2026-11-29 with `qwen3:4b-instruct` (Q4, CPU), temperature 0, on the 20 cases then in
+the set and 5 more written afterwards to check the change on text it was not tuned on:
+
+| Prompt                                                 | 20 cases | 5 new cases | Pasted as spoken |
+| ------------------------------------------------------ | -------- | ----------- | ---------------- |
+| v5: instructions first, transcript last, EN→FR example | 19 / 20  | 5 / 5       | 0 of 25          |
+| v4: transcript first (`cleanup_prompt.v4.txt`)         | 14 / 20  | 3 / 5       | 8 of 25          |
+
+v4's failures were all translations of one half of a mixed sentence, or of a short English
+sentence into French; the guard caught every one. v5's one failure (`vocab-person-name`) leaves
+"a med" as spoken; no wrong text reached the user with either prompt.
+
+Earlier, on the first 12 cases:
+
 Measured on 2026-11-16 with `qwen3:4b-instruct` (Q4, CPU, Ollama 0.40.16), temperature 0.
 
 | Prompt                                            | Original 12 | Vocabulary 3 |
