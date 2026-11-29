@@ -8,7 +8,7 @@ Hikaya (حكاية, Darija for "a story, a telling") is a fork of [Handy](https:
 
 The roadmap has the detail: [docs/hikaya/ROADMAP.md](docs/hikaya/ROADMAP.md). Decisions are in [docs/adr/](docs/adr/). The Hikaya code lives apart from Handy's, in `crates/hikaya-core` (text logic, no Tauri), `crates/hikaya-capture` (meeting audio), `crates/hikaya-foreground` (active app), `src-tauri/src/hikaya/`, and `hub/`.
 
-**Built and tested on Linux (version 0.6.1):**
+**Built and tested on Linux (version 0.6.2):**
 
 - **Learning loop**: edit a past dictation and Hikaya stores the word-level correction. A substitution seen twice becomes a proposed replacement rule. Rules, a custom-words dictionary and recent corrections feed the cleanup. Dictation stats are on the Learning screen.
 - **English, French and mixed EN/FR**: filler-word removal and a cleanup prompt that guards against translating.
