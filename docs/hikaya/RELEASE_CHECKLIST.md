@@ -21,6 +21,8 @@ minutes on the Windows machine. Anything that fails becomes an issue before the 
 
 - [ ] Onboarding completes: microphone chosen, English and French picked, a model downloaded.
 - [ ] Settings → Advanced: the acceleration setting offers the NVIDIA GPU.
+- [ ] The main window offers "AI on this computer". Download the AI: the bar moves, about
+      2.5 GB, and it ends with "In use for cleanup…". Time it: \_\_\_ min.
 
 ## Dictation
 
@@ -96,12 +98,19 @@ Open Notepad and use the transcribe shortcut.
 - [ ] Turn Wi-Fi off, dictate: "Hub unreachable" and a waiting count. Turn it back on: sent.
 - [ ] After the hub machine reboots: "Hub locked"; unlock from this screen.
 
-## AI cleanup (only if Ollama is installed)
+## AI cleanup (the AI on this computer)
 
-- [ ] Settings → Post Processing: provider Custom (`http://localhost:11434/v1`), a model picked,
-      prompt "Hikaya Cleanup (English + French)".
-- [ ] Dictate a mixed sentence with the post-processing shortcut: punctuation is fixed and nothing
-      is translated. If the model translated, the text must come out as spoken, with a warning.
+- [ ] With the AI downloaded, dictate "euh j'ai poussé le fix sur main and then we ship friday":
+      it comes out cleaned, half French and half English, nothing translated. First dictation
+      after a start: \_\_\_ s (the model loads); the next ones: \_\_\_ s.
+- [ ] Task Manager → GPU: `llama-server.exe` uses the NVIDIA GPU. Quit Hikaya from the tray:
+      `llama-server.exe` is gone.
+- [ ] Select a paragraph, hold Win+Alt+Space, say "make it shorter": it is replaced.
+- [ ] Learning → Adapt to the app: set Personal messages to Very casual. Dictate "Sounds good, see
+      you tomorrow." into WhatsApp: "sounds good, see you tomorrow". Into Notepad (Everything
+      else, Formal) it keeps its capital and period.
+- [ ] Ollama instead (optional): Post Processing → provider Custom (`http://localhost:11434/v1`)
+      still works.
 
 ## Update and uninstall
 
