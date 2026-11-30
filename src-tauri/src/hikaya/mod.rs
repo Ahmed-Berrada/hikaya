@@ -9,6 +9,7 @@ pub mod cleanup;
 pub mod command_mode;
 pub mod commands;
 pub mod download;
+pub mod edits;
 pub mod local_ai;
 pub mod meeting;
 pub mod problems;
