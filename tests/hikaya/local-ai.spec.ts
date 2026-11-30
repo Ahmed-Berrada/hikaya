@@ -77,3 +77,35 @@ test.describe("AI on this computer", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("Offer on the main screen", () => {
+  test("is shown until downloaded or dismissed", async ({ page }) => {
+    await mockTauri(page, { settings: { post_process_enabled: false } });
+    await page.goto("/");
+    await expect(page.getByText("AI on this computer")).toBeVisible();
+    await page.getByRole("button", { name: "Not now" }).click();
+    await expect(page.getByText("AI on this computer")).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Not now" })).toHaveCount(0);
+  });
+
+  test("is not shown to someone who cleans up with another provider", async ({
+    page,
+  }) => {
+    await mockTauri(page, {
+      settings: {
+        post_process_enabled: true,
+        post_process_provider_id: "custom",
+      },
+    });
+    await page.goto("/");
+    await expect(page.getByText("Learning", { exact: true })).toBeVisible();
+    await expect(page.getByText("AI on this computer")).toHaveCount(0);
+  });
+
+  test("the Learning screen shows the panel once", async ({ page }) => {
+    await mockTauri(page, { settings: { post_process_enabled: false } });
+    await openLearning(page);
+    await expect(page.getByText("AI on this computer")).toHaveCount(1);
+  });
+});
