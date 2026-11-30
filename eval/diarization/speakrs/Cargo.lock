@@ -286,6 +286,7 @@ name = "hikaya-diarize-eval"
 version = "0.1.0"
 dependencies = [
  "hound",
+ "ndarray",
  "speakrs",
 ]
 

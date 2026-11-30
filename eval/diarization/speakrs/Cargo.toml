@@ -9,6 +9,7 @@ publish = false
 [dependencies]
 speakrs = { version = "=0.8.0", default-features = false, features = ["online"] }
 hound = "3"
+ndarray = "0.17"
 
 [features]
 default = ["cpu"]
