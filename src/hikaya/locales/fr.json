@@ -292,6 +292,7 @@
     "errors": {
       "install": "Le téléchargement n’a pas abouti",
       "use": "Impossible de passer à l’IA sur cet ordinateur"
-    }
+    },
+    "notNow": "Pas maintenant"
   }
 }

@@ -292,6 +292,7 @@
     "errors": {
       "install": "The download did not finish",
       "use": "Could not switch to the AI on this computer"
-    }
+    },
+    "notNow": "Not now"
   }
 }

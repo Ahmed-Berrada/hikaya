@@ -36,6 +36,7 @@ import { commands } from "@/bindings";
 import { deleteRetiredModel } from "@/lib/models/retired";
 import { NoticePanel } from "@/components/notices/NoticePanel";
 import { listenForProblems } from "@/hikaya/problems";
+import { LocalAiOffer } from "./components/hikaya/LocalAiOffer";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
 
 // flow is first-run onboarding; the rest are single screens for returning users.
@@ -340,6 +341,8 @@ function App() {
                 className={`flex flex-col items-center p-4 gap-4 ${currentSection === "models" ? "h-full" : ""}`}
               >
                 <SecureInputWarning />
+                {/* Hikaya: offer the AI on this computer (Learning has the panel). */}
+                {currentSection !== "learning" && <LocalAiOffer />}
                 {renderSettingsContent(
                   currentSection,
                   setOnboardingPreview,
