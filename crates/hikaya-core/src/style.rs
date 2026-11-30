@@ -292,6 +292,13 @@ mod tests {
     }
 
     #[test]
+    fn a_period_after_a_lone_period_is_dropped_as_usual() {
+        // Found by the property test on CI: only the last period goes.
+        assert_eq!(apply(". .", Style::VeryCasual), ". ");
+        assert_eq!(apply(". .", Style::Casual), ". .");
+    }
+
+    #[test]
     fn styles_are_stored_by_name() {
         for style in [Style::Formal, Style::Casual, Style::VeryCasual] {
             assert_eq!(Style::parse(style.name()), Some(style));
@@ -302,7 +309,11 @@ mod tests {
     proptest::proptest! {
         #[test]
         fn only_case_and_the_final_period_change(text in "[ a-zA-Zéà'.?!,\\n]{0,60}") {
-            let norm = |s: &str| s.trim_end().to_lowercase().trim_end_matches('.').trim_end().to_string();
+            let norm = |s: &str| {
+                s.to_lowercase()
+                    .trim_end_matches(|c: char| c == '.' || c.is_whitespace())
+                    .to_string()
+            };
             for style in [Style::Formal, Style::Casual, Style::VeryCasual] {
                 let styled = apply(&text, style);
                 proptest::prop_assert_eq!(norm(&styled), norm(&text));
