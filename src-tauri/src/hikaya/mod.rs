@@ -8,6 +8,8 @@
 pub mod cleanup;
 pub mod command_mode;
 pub mod commands;
+pub mod download;
+pub mod local_ai;
 pub mod meeting;
 pub mod problems;
 pub mod snippets;
@@ -79,6 +81,10 @@ pub fn toggle_meeting(app: &AppHandle) {
 /// Fails soft: if the database cannot be opened, dictation still works. There
 /// are then no rules, and the learning commands return errors.
 pub fn init(app: &AppHandle) {
+    if let Ok(dir) = crate::portable::app_data_dir(app) {
+        local_ai::init(&dir);
+        prewarm_local_ai(app);
+    }
     let opened = crate::portable::app_data_dir(app)
         .map_err(anyhow::Error::from)
         .and_then(|dir| LearningStore::open(&dir.join("hikaya.db")));
@@ -95,6 +101,33 @@ pub fn init(app: &AppHandle) {
     }
     app.manage(meetings);
     sync_worker::start(app, store);
+}
+
+/// Starts the local AI in the background when it is the chosen provider, so
+/// the first dictation does not wait for the model to load.
+fn prewarm_local_ai(app: &AppHandle) {
+    let settings = crate::settings::get_settings(app);
+    if !settings.post_process_enabled
+        || settings.post_process_provider_id != local_ai::PROVIDER_ID
+        || !local_ai::status().installed
+    {
+        return;
+    }
+    let spawned = std::thread::Builder::new()
+        .name("hikaya-local-ai".into())
+        .spawn(|| {
+            if let Err(e) = local_ai::ensure_running() {
+                log::warn!("The local AI did not start: {e:#}");
+            }
+        });
+    if let Err(e) = spawned {
+        log::warn!("Could not start the local AI thread: {e}");
+    }
+}
+
+/// Stops what Hikaya started. Called when the app quits.
+pub fn shutdown() {
+    local_ai::shutdown();
 }
 
 #[cfg(test)]

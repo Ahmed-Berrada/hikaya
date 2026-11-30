@@ -832,6 +832,9 @@ pub fn run(cli_args: CliArgs) {
             hikaya::commands::hikaya_hub_disconnect,
             hikaya::commands::hikaya_stats,
             hikaya::commands::hikaya_get_prefs,
+            hikaya::commands::hikaya_local_ai_status,
+            hikaya::commands::hikaya_local_ai_install,
+            hikaya::commands::hikaya_local_ai_use,
             hikaya::commands::hikaya_list_snippets,
             hikaya::commands::hikaya_save_snippet,
             hikaya::commands::hikaya_delete_snippet,
@@ -1263,6 +1266,8 @@ pub fn run(cli_args: CliArgs) {
             }
             show_main_window(app);
         }
+        // Hikaya: stop the local AI server it started.
+        tauri::RunEvent::Exit => hikaya::shutdown(),
         // No transcription teardown on exit: transcribe.cpp runs only in the
         // worker process, which exits by itself as soon as this process's end
         // of its stdin closes, even if it is hung. Waiting on an unload here

@@ -87,8 +87,7 @@ fn models_dir(app: &AppHandle) -> Result<PathBuf> {
 }
 
 fn sha256(path: &Path) -> Result<String> {
-    let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-    Ok(format!("{:x}", Sha256::digest(&bytes)))
+    crate::hikaya::download::sha256_of(path)
 }
 
 /// Downloads any model file that is missing or damaged.

@@ -5,7 +5,7 @@ use super::store::{LearnedSubstitution, LearningStore, RuleProposal, StoredRule}
 use super::sync_worker::{self, SyncStatus, SyncWorker};
 use crate::managers::history::HistoryManager;
 use std::sync::Arc;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Emitter, State};
 
 type Store<'a> = State<'a, Arc<LearningStore>>;
 
@@ -193,4 +193,65 @@ pub fn hikaya_set_prefs(store: Store<'_>, prefs: super::store::Prefs) -> Result<
 pub fn hikaya_stats(store: Store<'_>) -> Result<super::stats::Stats, String> {
     let (today, week_start) = super::stats::local_week();
     store.stats(&today, &week_start).map_err(text_error)
+}
+
+/// Whether the AI on this computer is downloaded and running.
+#[tauri::command]
+#[specta::specta]
+pub fn hikaya_local_ai_status() -> super::local_ai::LocalAiStatus {
+    super::local_ai::status()
+}
+
+/// Downloads the AI on this computer (about 2.5 GB), then uses it for
+/// cleanup unless another provider is already set up and on.
+#[tauri::command]
+#[specta::specta]
+pub async fn hikaya_local_ai_install(app: AppHandle) -> Result<(), String> {
+    super::local_ai::install(&app).await.map_err(text_error)?;
+    let settings = crate::settings::get_settings(&app);
+    if !settings.post_process_enabled {
+        use_local_ai(&app);
+    }
+    Ok(())
+}
+
+/// Makes the AI on this computer the one cleanup uses, with Hikaya's prompt.
+#[tauri::command]
+#[specta::specta]
+pub fn hikaya_local_ai_use(app: AppHandle) -> Result<(), String> {
+    if !super::local_ai::status().installed {
+        return Err("the AI on this computer is not downloaded yet".into());
+    }
+    use_local_ai(&app);
+    Ok(())
+}
+
+fn use_local_ai(app: &AppHandle) {
+    let mut settings = crate::settings::get_settings(app);
+    settings.post_process_enabled = true;
+    settings.post_process_provider_id = super::local_ai::PROVIDER_ID.to_string();
+    settings.post_process_models.insert(
+        super::local_ai::PROVIDER_ID.to_string(),
+        super::local_ai::MODEL.to_string(),
+    );
+    settings.post_process_selected_prompt_id = Some(super::cleanup::PROMPT_ID.to_string());
+    crate::settings::write_settings(app, settings);
+    for (setting, value) in [
+        ("post_process_enabled", serde_json::json!(true)),
+        (
+            "post_process_provider_id",
+            serde_json::json!(super::local_ai::PROVIDER_ID),
+        ),
+    ] {
+        let _ = app.emit(
+            "settings-changed",
+            serde_json::json!({ "setting": setting, "value": value }),
+        );
+    }
+    // Loads the model now, so the next dictation does not wait for it.
+    std::thread::spawn(|| {
+        if let Err(e) = super::local_ai::ensure_running() {
+            log::warn!("The local AI did not start: {e:#}");
+        }
+    });
 }

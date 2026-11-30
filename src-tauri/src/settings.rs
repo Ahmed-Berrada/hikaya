@@ -730,6 +730,8 @@ fn default_post_process_provider_id() -> String {
 
 fn default_post_process_providers() -> Vec<PostProcessProvider> {
     let mut providers = vec![
+        // Hikaya: the AI on this computer (ADR 0006), listed first.
+        crate::hikaya::local_ai::provider(),
         PostProcessProvider {
             id: "openai".to_string(),
             label: "OpenAI".to_string(),
@@ -839,6 +841,9 @@ fn default_post_process_api_keys() -> SecretMap {
 fn default_model_for_provider(provider_id: &str) -> String {
     if provider_id == APPLE_INTELLIGENCE_PROVIDER_ID {
         return APPLE_INTELLIGENCE_DEFAULT_MODEL_ID.to_string();
+    }
+    if provider_id == crate::hikaya::local_ai::PROVIDER_ID {
+        return crate::hikaya::local_ai::MODEL.to_string();
     }
     String::new()
 }
