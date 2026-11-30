@@ -12,8 +12,19 @@ pub fn foreground() -> Option<Foreground> {
     imp::foreground()
 }
 
+/// Longest text read from a field, in UTF-16 units.
+pub const MAX_FIELD_TEXT: i32 = 20_000;
+
+/// The text of the field that has the keyboard, so Hikaya can see what the
+/// user corrected in a dictation it typed there. Never a password field.
+/// Only Windows answers; elsewhere it is `None`.
+pub fn focused_text() -> Option<String> {
+    imp::focused_text()
+}
+
 #[cfg(windows)]
 mod imp {
+    pub use super::uia::focused_text;
     use super::Foreground;
     use windows::core::PWSTR;
     use windows::Win32::Foundation::{CloseHandle, HANDLE};
@@ -80,11 +91,65 @@ mod imp {
     }
 }
 
+#[cfg(windows)]
+mod uia {
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
+    };
+    use windows::Win32::UI::Accessibility::{
+        CUIAutomation, IUIAutomation, IUIAutomationTextPattern, IUIAutomationValuePattern,
+        UIA_TextPatternId, UIA_ValuePatternId,
+    };
+
+    pub fn focused_text() -> Option<String> {
+        // SAFETY: initializes COM for this thread; a thread already set up
+        // in another mode returns an error that is harmless here, since the
+        // calls below work in either mode.
+        let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+        // SAFETY: creates the UI Automation client object; a failure is an
+        // Err.
+        let automation: IUIAutomation =
+            unsafe { CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER) }.ok()?;
+        // SAFETY: a plain COM call on a live interface.
+        let element = unsafe { automation.GetFocusedElement() }.ok()?;
+        // SAFETY: a plain COM call on a live interface.
+        if unsafe { element.CurrentIsPassword() }.is_ok_and(|password| password.as_bool()) {
+            return None;
+        }
+        // A plain text box exposes its value; a rich editor exposes its text.
+        // SAFETY: plain COM calls on live interfaces.
+        let value = unsafe {
+            element
+                .GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)
+                .and_then(|pattern| pattern.CurrentValue())
+        };
+        if let Ok(value) = value {
+            if !value.is_empty() && value.len() <= super::MAX_FIELD_TEXT as usize {
+                return Some(value.to_string());
+            }
+        }
+        // SAFETY: plain COM calls on live interfaces.
+        let text = unsafe {
+            element
+                .GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId)
+                .and_then(|pattern| pattern.DocumentRange())
+                .and_then(|range| range.GetText(super::MAX_FIELD_TEXT))
+        };
+        text.ok()
+            .map(|text| text.to_string())
+            .filter(|text| !text.is_empty())
+    }
+}
+
 #[cfg(not(windows))]
 mod imp {
     use super::Foreground;
 
     pub fn foreground() -> Option<Foreground> {
+        None
+    }
+
+    pub fn focused_text() -> Option<String> {
         None
     }
 }
@@ -95,5 +160,6 @@ mod tests {
     fn answers_without_panicking() {
         // On a CI machine there may be no window at all; any answer is fine.
         let _ = super::foreground();
+        let _ = super::focused_text();
     }
 }

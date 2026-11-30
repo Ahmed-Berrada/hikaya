@@ -9,6 +9,7 @@ pub mod commands;
 pub mod context;
 pub mod corrections;
 pub mod diarize;
+pub mod edits;
 pub mod faithful;
 pub mod fillers;
 pub mod language;

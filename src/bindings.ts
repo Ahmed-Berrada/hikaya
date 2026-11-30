@@ -1838,7 +1838,11 @@ tell_speakers_apart: boolean;
 /**
  * How dictations are written in each kind of app.
  */
-styles: StylePrefs }
+styles: StylePrefs; 
+/**
+ * Windows: learn from words the user corrects where Hikaya typed.
+ */
+learn_from_edits: boolean }
 /**
  * Recording phase events for windows that follow along (onboarding's Try it).
  */

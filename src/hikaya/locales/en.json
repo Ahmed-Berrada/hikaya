@@ -80,6 +80,12 @@
         "very_casual": "Very casual",
         "very_casualExample": "lowercase start, no final period"
       }
+    },
+    "edits": {
+      "title": "Learn from your edits",
+      "description": "When you fix a word Hikaya typed, right in the app (“a med” → “Ahmed”), Hikaya notices, and a fix you make twice becomes a suggested rule. Windows only for now.",
+      "toggle": "Learn from words I correct where Hikaya typed",
+      "toggleHint": "Hikaya reads the field once, on this computer, 30 seconds after typing or when you next dictate. It keeps only the corrected words, and never reads password fields."
     }
   },
   "correction": {

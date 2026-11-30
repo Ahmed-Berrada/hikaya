@@ -80,6 +80,12 @@
         "very_casual": "Très décontracté",
         "very_casualExample": "minuscule au début, pas de point final"
       }
+    },
+    "edits": {
+      "title": "Apprendre de vos corrections",
+      "description": "Quand vous corrigez un mot tapé par Hikaya directement dans l’app (« a med » → « Ahmed »), Hikaya le remarque, et une correction faite deux fois devient une règle suggérée. Windows uniquement pour l’instant.",
+      "toggle": "Apprendre des mots que je corrige là où Hikaya a tapé",
+      "toggleHint": "Hikaya lit le champ une fois, sur cet ordinateur, 30 secondes après avoir tapé ou à votre dictée suivante. Il ne garde que les mots corrigés et ne lit jamais les champs de mot de passe."
     }
   },
   "correction": {

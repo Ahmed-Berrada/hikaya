@@ -532,7 +532,9 @@ impl ShortcutAction for TranscribeAction {
     fn start(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
         let start_time = Instant::now();
         debug!("TranscribeAction::start called for binding: {}", binding_id);
-        // Hikaya: note where the text will go, before the overlay shows.
+        // Hikaya: look for edits to the last dictation before focus moves,
+        // then note where the text will go, before the overlay shows.
+        crate::hikaya::edits::look_now(app);
         crate::hikaya::target::remember(
             binding_id,
             app.try_state::<Arc<crate::hikaya::store::LearningStore>>()
@@ -937,6 +939,10 @@ impl ShortcutAction for TranscribeAction {
                                 // Taken before the paste thread exists, and so
                                 // before the next session can start.
                                 let session = RECORDING_SESSION.load(Ordering::SeqCst);
+                                // Hikaya: what is typed and where, to learn from edits.
+                                let edit_watch = (!command)
+                                    .then(|| crate::hikaya::edits::Pending::new(&final_text))
+                                    .flatten();
                                 // Off the main thread: paste sleeps between steps, and a
                                 // paste into Handy's own windows needs the main thread free.
                                 std::thread::Builder::new()
@@ -966,6 +972,9 @@ impl ShortcutAction for TranscribeAction {
                                                     "Text pasted successfully in {:?}",
                                                     paste_time.elapsed()
                                                 );
+                                                if let Some(pending) = edit_watch {
+                                                    crate::hikaya::edits::watch(&ah_clone, pending);
+                                                }
                                                 // Leave a newer session's notice alone.
                                                 if owns_ui() {
                                                     notices::clear(
