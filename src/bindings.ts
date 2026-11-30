@@ -1116,6 +1116,35 @@ async hikayaGetPrefs() : Promise<Prefs> {
     return await TAURI_INVOKE("hikaya_get_prefs");
 },
 /**
+ * Whether the AI on this computer is downloaded and running.
+ */
+async hikayaLocalAiStatus() : Promise<LocalAiStatus> {
+    return await TAURI_INVOKE("hikaya_local_ai_status");
+},
+/**
+ * Downloads the AI on this computer (about 2.5 GB), then uses it for
+ * cleanup unless another provider is already set up and on.
+ */
+async hikayaLocalAiInstall() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("hikaya_local_ai_install") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Makes the AI on this computer the one cleanup uses, with Hikaya's prompt.
+ */
+async hikayaLocalAiUse() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("hikaya_local_ai_use") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * The user's snippets, by cue.
  */
 async hikayaListSnippets() : Promise<Result<StoredSnippet[], string>> {
@@ -1628,6 +1657,30 @@ export type LanguageStatus =
  * One word replacement found in a correction.
  */
 export type LearnedSubstitution = { from: string; to: string }
+/**
+ * What the settings screen shows.
+ */
+export type LocalAiStatus = { 
+/**
+ * This platform has an engine build.
+ */
+supported: boolean; 
+/**
+ * The engine and model are downloaded and checked.
+ */
+installed: boolean; 
+/**
+ * A download is under way.
+ */
+installing: boolean; 
+/**
+ * The server is up.
+ */
+running: boolean; 
+/**
+ * Size of the whole download, in bytes.
+ */
+download_bytes: number }
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error"
 /**
  * A meeting with its whole transcript.

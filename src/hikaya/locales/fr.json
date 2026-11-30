@@ -266,5 +266,22 @@
     "delete": "Supprimer l’extrait « {{cue}} »",
     "loadError": "Impossible de charger les extraits",
     "saveError": "Impossible d’enregistrer l’extrait"
+  },
+  "localAi": {
+    "title": "IA sur cet ordinateur",
+    "description": "Nettoie vos dictées, modifie le texte sélectionné et résume les réunions sans rien envoyer nulle part. Un seul téléchargement, puis elle fonctionne hors ligne.",
+    "unsupported": "Il n’existe pas encore d’IA locale pour ce système. Choisissez plutôt un fournisseur dans Post-traitement.",
+    "notInstalled": "Pas encore téléchargée : {{size}} Go, une seule fois. Elle utilise votre carte graphique s’il y en a une.",
+    "install": "Télécharger l’IA",
+    "downloading": "Téléchargement de l’IA",
+    "progress": "{{done}} Go sur {{total}} téléchargés. Vous pouvez continuer à utiliser Hikaya pendant ce temps.",
+    "installed": "Téléchargée. Le nettoyage utilise un autre fournisseur pour l’instant.",
+    "use": "L’utiliser pour le nettoyage",
+    "inUse": "Utilisée pour le nettoyage, le mode commande et les résumés. Elle démarre à votre prochaine dictée.",
+    "inUseRunning": "Utilisée pour le nettoyage, le mode commande et les résumés, et prête.",
+    "errors": {
+      "install": "Le téléchargement n’a pas abouti",
+      "use": "Impossible de passer à l’IA sur cet ordinateur"
+    }
   }
 }

@@ -445,6 +445,8 @@ pub async fn send_chat_completion_with_schema(
     json_schema: Option<Value>,
     disable_reasoning: bool,
 ) -> Result<Option<String>, String> {
+    // Hikaya: the AI on this computer gets its address when it starts.
+    let provider = &crate::hikaya::local_ai::resolve(provider).await?;
     let base_url = provider.base_url.trim_end_matches('/');
     let url = format!("{}/chat/completions", base_url);
 
