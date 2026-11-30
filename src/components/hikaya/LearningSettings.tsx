@@ -19,6 +19,7 @@ import { SettingsGroup } from "../ui/SettingsGroup";
 import { Switch } from "../ui/Switch";
 import { ToggleSwitch } from "../ui/ToggleSwitch";
 import { ShortcutInput } from "../settings/ShortcutInput";
+import { LocalAiPanel } from "./LocalAiPanel";
 
 const Replacement: React.FC<{ from: string; to: string }> = ({ from, to }) => (
   <span className="flex items-center gap-2 min-w-0 text-sm">
@@ -394,6 +395,7 @@ export const LearningSettings: React.FC = () => {
 
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
+      <LocalAiPanel />
       {stats && <StatsPanel stats={stats} />}
       <PrefsPanels />
       <SnippetsPanel />

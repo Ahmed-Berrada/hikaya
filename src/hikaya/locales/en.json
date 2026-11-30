@@ -266,5 +266,22 @@
     "delete": "Delete the snippet “{{cue}}”",
     "loadError": "Could not load the snippets",
     "saveError": "Could not save the snippet"
+  },
+  "localAi": {
+    "title": "AI on this computer",
+    "description": "Cleans up what you dictate, edits selected text and summarizes meetings without sending anything anywhere. One download, then it works offline.",
+    "unsupported": "There is no local AI build for this system yet. Choose a provider in Post Processing instead.",
+    "notInstalled": "Not downloaded yet: {{size}} GB, once. It uses your graphics card when there is one.",
+    "install": "Download the AI",
+    "downloading": "Downloading the AI",
+    "progress": "{{done}} of {{total}} GB downloaded. You can keep using Hikaya meanwhile.",
+    "installed": "Downloaded. Cleanup uses another provider for now.",
+    "use": "Use it for cleanup",
+    "inUse": "In use for cleanup, command mode and summaries. It starts with your next dictation.",
+    "inUseRunning": "In use for cleanup, command mode and summaries, and ready.",
+    "errors": {
+      "install": "The download did not finish",
+      "use": "Could not switch to the AI on this computer"
+    }
   }
 }

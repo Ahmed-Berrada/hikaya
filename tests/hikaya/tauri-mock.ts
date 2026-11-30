@@ -62,6 +62,15 @@ export const mockTauri = async (page: Page, options: MockOptions = {}) => {
           tell_speakers_apart: false,
         },
         snippets: [] as { id: string; cue: string; text: string }[],
+        localAi: {
+          supported: true,
+          installed: false,
+          installing: false,
+          running: false,
+          download_bytes: 2_535_371_763,
+        },
+        /** Set by a test to finish a pending local AI download. */
+        finishInstall: null as null | (() => void),
         proposals: [...proposals],
         nextId: 1,
         calls: [] as { cmd: string; args: unknown }[],
@@ -150,6 +159,34 @@ export const mockTauri = async (page: Page, options: MockOptions = {}) => {
         },
         hikaya_delete_snippet: ({ id }) => {
           state.snippets = state.snippets.filter((s) => s.id !== id);
+          return null;
+        },
+        hikaya_local_ai_status: () => ({ ...state.localAi }),
+        hikaya_local_ai_install: () =>
+          new Promise((resolve) => {
+            state.localAi.installing = true;
+            state.finishInstall = () => {
+              state.localAi = {
+                ...state.localAi,
+                installing: false,
+                installed: true,
+              };
+              if (!settings.post_process_enabled) {
+                settings.post_process_enabled = true;
+                settings.post_process_provider_id = "hikaya_local";
+              }
+              (window as any).__HIKAYA_MOCK__.emit("settings-changed", {
+                setting: "post_process_provider_id",
+              });
+              resolve(null);
+            };
+          }),
+        hikaya_local_ai_use: () => {
+          settings.post_process_enabled = true;
+          settings.post_process_provider_id = "hikaya_local";
+          (window as any).__HIKAYA_MOCK__.emit("settings-changed", {
+            setting: "post_process_provider_id",
+          });
           return null;
         },
         hikaya_get_prefs: () => state.prefs,
