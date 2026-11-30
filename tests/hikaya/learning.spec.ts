@@ -176,6 +176,7 @@ test.describe("Voice commands", () => {
               email: "formal",
               other: "formal",
             },
+            learn_from_edits: true,
           },
         },
       },
@@ -238,6 +239,7 @@ test.describe("Voice commands", () => {
               email: "formal",
               other: "formal",
             },
+            learn_from_edits: true,
           },
         },
       },
@@ -369,4 +371,19 @@ test.describe("Styles", () => {
     const email = page.getByRole("listitem").filter({ hasText: /^Email/ });
     await expect(email.getByRole("button")).toBeDisabled();
   });
+});
+
+test("learning from edits can be turned off", async ({ page }) => {
+  await mockTauri(page);
+  await openLearning(page);
+  const toggle = page.getByRole("checkbox", {
+    name: "Learn from words I correct where Hikaya typed",
+  });
+  await expect(toggle).toBeChecked();
+  await flip(toggle);
+  await expect(toggle).not.toBeChecked();
+  const saved = await page.evaluate(
+    () => (window as any).__HIKAYA_MOCK__.state.prefs.learn_from_edits,
+  );
+  expect(saved).toBe(false);
 });

@@ -66,6 +66,7 @@ export const mockTauri = async (page: Page, options: MockOptions = {}) => {
             email: "formal",
             other: "formal",
           },
+          learn_from_edits: true,
         },
         snippets: [] as { id: string; cue: string; text: string }[],
         localAi: {

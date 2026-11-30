@@ -143,6 +143,19 @@ const PrefsPanels: React.FC = () => {
   return (
     <>
       <SettingsGroup
+        title={t("hikaya.learning.edits.title")}
+        description={t("hikaya.learning.edits.description")}
+      >
+        <ToggleSwitch
+          checked={prefs.learn_from_edits}
+          onChange={(on) => void save({ learn_from_edits: on })}
+          isUpdating={saving}
+          label={t("hikaya.learning.edits.toggle")}
+          description={t("hikaya.learning.edits.toggleHint")}
+          grouped
+        />
+      </SettingsGroup>
+      <SettingsGroup
         title={t("hikaya.learning.voiceCommands.title")}
         description={t("hikaya.learning.voiceCommands.description")}
       >
