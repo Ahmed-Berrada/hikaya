@@ -170,6 +170,12 @@ test.describe("Voice commands", () => {
             voice_commands: false,
             adapt_to_app: true,
             tell_speakers_apart: false,
+            styles: {
+              personal: "casual",
+              work: "casual",
+              email: "formal",
+              other: "formal",
+            },
           },
         },
       },
@@ -226,6 +232,12 @@ test.describe("Voice commands", () => {
             voice_commands: true,
             adapt_to_app: false,
             tell_speakers_apart: false,
+            styles: {
+              personal: "casual",
+              work: "casual",
+              email: "formal",
+              other: "formal",
+            },
           },
         },
       },
@@ -319,5 +331,42 @@ test.describe("Correcting a dictation in History", () => {
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByLabel("Corrected text")).toBeHidden();
     await expect(page.getByText("hello world")).toBeVisible();
+  });
+});
+
+test.describe("Styles", () => {
+  test("each kind of app gets the style chosen for it", async ({ page }) => {
+    await mockTauri(page);
+    await openLearning(page);
+    const work = page
+      .getByRole("listitem")
+      .filter({ hasText: "Work messages" });
+    await expect(work.getByRole("button")).toHaveText("Casual");
+
+    await work.getByRole("button").click();
+    await work.getByRole("button", { name: /^Formal/ }).click();
+    await expect(work.getByRole("button")).toHaveText("Formal");
+
+    const saved = await page.evaluate(
+      () => (window as any).__HIKAYA_MOCK__.state.prefs.styles,
+    );
+    expect(saved).toEqual({
+      personal: "casual",
+      work: "formal",
+      email: "formal",
+      other: "formal",
+    });
+  });
+
+  test("styles cannot be changed while adapting to the app is off", async ({
+    page,
+  }) => {
+    await mockTauri(page);
+    await page.addInitScript(() => {
+      (window as any).__HIKAYA_MOCK__.state.prefs.adapt_to_app = false;
+    });
+    await openLearning(page);
+    const email = page.getByRole("listitem").filter({ hasText: /^Email/ });
+    await expect(email.getByRole("button")).toBeDisabled();
   });
 });

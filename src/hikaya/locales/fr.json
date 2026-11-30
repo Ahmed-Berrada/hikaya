@@ -61,15 +61,25 @@
     },
     "adapt": {
       "title": "S’adapter à l’app",
-      "description": "Hikaya note l’app dans laquelle vous dictez et y adapte le nettoyage par l’IA. Sous Windows pour l’instant.",
+      "description": "Hikaya repère l’application dans laquelle vous dictez et écrit dans le style que vous choisissez pour elle. Windows uniquement pour l’instant.",
       "toggle": "S’adapter à l’app où vous dictez",
       "toggleHint": "Désactivé, toutes les apps ont le même nettoyage.",
-      "chat": "Messageries (Slack, Teams, WhatsApp…)",
-      "chatDoes": "ton détendu, pas de point après une phrase courte",
       "terminal": "Terminaux",
       "terminalDoes": "les commandes restent en minuscules, telles que dites",
       "code": "Éditeurs de code",
-      "codeDoes": "mots de code, noms de fichiers et symboles conservés"
+      "codeDoes": "mots de code, noms de fichiers et symboles conservés",
+      "styles": {
+        "personal": "Messages perso (WhatsApp, Discord, Telegram…)",
+        "work": "Messages pro (Slack, Teams…)",
+        "email": "E-mail",
+        "other": "Tout le reste",
+        "formal": "Soutenu",
+        "formalExample": "Majuscule et point final.",
+        "casual": "Décontracté",
+        "casualExample": "Majuscule, pas de point après une seule phrase",
+        "very_casual": "Très décontracté",
+        "very_casualExample": "minuscule au début, pas de point final"
+      }
     }
   },
   "correction": {

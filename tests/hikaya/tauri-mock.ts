@@ -60,6 +60,12 @@ export const mockTauri = async (page: Page, options: MockOptions = {}) => {
           voice_commands: true,
           adapt_to_app: true,
           tell_speakers_apart: false,
+          styles: {
+            personal: "casual",
+            work: "casual",
+            email: "formal",
+            other: "formal",
+          },
         },
         snippets: [] as { id: string; cue: string; text: string }[],
         localAi: {
