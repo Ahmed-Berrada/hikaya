@@ -64,6 +64,11 @@ Open Notepad and use the transcribe shortcut.
 - [ ] Accept it. Say the word again: it now comes out right.
 - [ ] Add a rule by hand, dictate the pattern, see the replacement. Switch the rule off, dictate again, see the original.
 
+- [ ] Learn from your edits: dictate "send the notes to a med" into Notepad, change "a med" to
+      "Ahmed" and wait 30 s (or start the next dictation). Do it twice: Learning suggests
+      "a med → Ahmed". Try the same in Outlook \_\_\_, Word \_\_\_, Slack \_\_\_, Teams \_\_\_,
+      a browser text box \_\_\_ (works / not).
+
 ## Meetings
 
 - [ ] Meetings → Start recording. Play a YouTube talk through the speakers and speak into the
