@@ -1834,7 +1834,11 @@ adapt_to_app: boolean;
 /**
  * Beta: after a meeting, split the "Others" track by speaker.
  */
-tell_speakers_apart: boolean }
+tell_speakers_apart: boolean; 
+/**
+ * How dictations are written in each kind of app.
+ */
+styles: StylePrefs }
 /**
  * Recording phase events for windows that follow along (onboarding's Try it).
  */
@@ -2003,6 +2007,14 @@ export type StreamTextEvent = { committed: string; tentative: string }
  * Semantic kind of "working" phase, used to localize the spinner label.
  */
 export type StreamWorkKind = "transcribing" | "polishing"
+/**
+ * A writing style, as the UI shows it (see `hikaya_core::style`).
+ */
+export type StyleName = "formal" | "casual" | "very_casual"
+/**
+ * The style chosen for each kind of app.
+ */
+export type StylePrefs = { personal: StyleName; work: StyleName; email: StyleName; other: StyleName }
 /**
  * What the last sync attempt found.
  */

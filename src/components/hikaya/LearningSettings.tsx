@@ -8,11 +8,13 @@ import {
   type Stats,
   type StoredRule,
   type StoredSnippet,
+  type StyleName,
 } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
 import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import Badge from "../ui/Badge";
 import { Button } from "../ui/Button";
+import { Dropdown } from "../ui/Dropdown";
 import { Input } from "../ui/Input";
 import { Textarea } from "../ui/Textarea";
 import { SettingsGroup } from "../ui/SettingsGroup";
@@ -107,7 +109,9 @@ const StatsPanel: React.FC<{ stats: Stats }> = ({ stats }) => {
 const VOICE_COMMANDS = ["newLine", "newParagraph", "scratch"] as const;
 
 /** What changes in each kind of app when dictation adapts to it. */
-const APP_KINDS = ["chat", "terminal", "code"] as const;
+const APP_KINDS = ["terminal", "code"] as const;
+const STYLE_CATEGORIES = ["personal", "work", "email", "other"] as const;
+const STYLE_NAMES: StyleName[] = ["formal", "casual", "very_casual"];
 
 /** Hikaya's own switches: voice commands, and adapting to the app. */
 const PrefsPanels: React.FC = () => {
@@ -184,7 +188,35 @@ const PrefsPanels: React.FC = () => {
           description={t("hikaya.learning.adapt.toggleHint")}
           grouped
         />
-        <ul className="px-4 py-3 space-y-1.5 text-sm">
+        <ul className="px-4 py-3 space-y-2 text-sm">
+          {STYLE_CATEGORIES.map((category) => (
+            <li
+              key={category}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"
+            >
+              <span className="font-semibold">
+                {t(`hikaya.learning.adapt.styles.${category}`)}
+              </span>
+              <Dropdown
+                className="min-w-52"
+                tone="neutral"
+                disabled={!prefs.adapt_to_app || saving}
+                selectedValue={prefs.styles[category]}
+                options={STYLE_NAMES.map((name) => ({
+                  value: name,
+                  label: t(`hikaya.learning.adapt.styles.${name}`),
+                  description: t(`hikaya.learning.adapt.styles.${name}Example`),
+                }))}
+                onSelect={(value) =>
+                  void save({
+                    styles: { ...prefs.styles, [category]: value as StyleName },
+                  })
+                }
+              />
+            </li>
+          ))}
+        </ul>
+        <ul className="px-4 pb-3 space-y-1.5 text-sm">
           {APP_KINDS.map((key) => (
             <li key={key} className="flex flex-wrap justify-between gap-x-4">
               <span className="font-semibold">

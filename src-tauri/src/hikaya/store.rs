@@ -159,6 +159,67 @@ const MIGRATIONS: &[M] = &[
     ),
 ];
 
+/// A writing style, as the UI shows it (see `hikaya_core::style`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum StyleName {
+    Formal,
+    Casual,
+    VeryCasual,
+}
+
+impl From<StyleName> for hikaya_core::style::Style {
+    fn from(name: StyleName) -> Self {
+        match name {
+            StyleName::Formal => Self::Formal,
+            StyleName::Casual => Self::Casual,
+            StyleName::VeryCasual => Self::VeryCasual,
+        }
+    }
+}
+
+impl From<hikaya_core::style::Style> for StyleName {
+    fn from(style: hikaya_core::style::Style) -> Self {
+        use hikaya_core::style::Style;
+        match style {
+            Style::Formal => Self::Formal,
+            Style::Casual => Self::Casual,
+            Style::VeryCasual => Self::VeryCasual,
+        }
+    }
+}
+
+/// The style chosen for each kind of app.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct StylePrefs {
+    pub personal: StyleName,
+    pub work: StyleName,
+    pub email: StyleName,
+    pub other: StyleName,
+}
+
+impl From<hikaya_core::style::Styles> for StylePrefs {
+    fn from(s: hikaya_core::style::Styles) -> Self {
+        Self {
+            personal: s.personal.into(),
+            work: s.work.into(),
+            email: s.email.into(),
+            other: s.other.into(),
+        }
+    }
+}
+
+impl From<StylePrefs> for hikaya_core::style::Styles {
+    fn from(s: StylePrefs) -> Self {
+        Self {
+            personal: s.personal.into(),
+            work: s.work.into(),
+            email: s.email.into(),
+            other: s.other.into(),
+        }
+    }
+}
+
 /// Hikaya's own preferences, as the UI reads and writes them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct Prefs {
@@ -168,6 +229,8 @@ pub struct Prefs {
     pub adapt_to_app: bool,
     /// Beta: after a meeting, split the "Others" track by speaker.
     pub tell_speakers_apart: bool,
+    /// How dictations are written in each kind of app.
+    pub styles: StylePrefs,
 }
 
 impl Default for Prefs {
@@ -176,9 +239,13 @@ impl Default for Prefs {
             voice_commands: true,
             adapt_to_app: true,
             tell_speakers_apart: false,
+            styles: hikaya_core::style::Styles::default().into(),
         }
     }
 }
+
+/// The keys styles are stored under, in the prefs table.
+const STYLE_KEYS: [&str; 4] = ["style_personal", "style_work", "style_email", "style_other"];
 
 /// A replacement rule as stored and as shown in the UI.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -304,10 +371,28 @@ impl LearningStore {
                 })
             };
             let defaults = Prefs::default();
+            let style = |key: &str, default: StyleName| -> Result<StyleName> {
+                let value: Option<String> = conn
+                    .query_row("SELECT value FROM prefs WHERE key = ?1", [key], |row| {
+                        row.get(0)
+                    })
+                    .optional()?;
+                Ok(value
+                    .as_deref()
+                    .and_then(hikaya_core::style::Style::parse)
+                    .map_or(default, StyleName::from))
+            };
+            let d = defaults.styles;
             Ok(Prefs {
                 voice_commands: switch("voice_commands", defaults.voice_commands)?,
                 adapt_to_app: switch("adapt_to_app", defaults.adapt_to_app)?,
                 tell_speakers_apart: switch("tell_speakers_apart", defaults.tell_speakers_apart)?,
+                styles: StylePrefs {
+                    personal: style(STYLE_KEYS[0], d.personal)?,
+                    work: style(STYLE_KEYS[1], d.work)?,
+                    email: style(STYLE_KEYS[2], d.email)?,
+                    other: style(STYLE_KEYS[3], d.other)?,
+                },
             })
         };
         read().unwrap_or_else(|e| {
@@ -329,6 +414,17 @@ impl LearningStore {
                 "INSERT INTO prefs (key, value) VALUES (?1, ?2)
                  ON CONFLICT (key) DO UPDATE SET value = ?2",
                 params![key, on.to_string()],
+            )?;
+        }
+        let s = prefs.styles;
+        for (key, style) in STYLE_KEYS
+            .iter()
+            .zip([s.personal, s.work, s.email, s.other])
+        {
+            tx.execute(
+                "INSERT INTO prefs (key, value) VALUES (?1, ?2)
+                 ON CONFLICT (key) DO UPDATE SET value = ?2",
+                params![key, hikaya_core::style::Style::from(style).name()],
             )?;
         }
         tx.commit()?;
@@ -691,12 +787,40 @@ mod tests {
                 voice_commands: false,
                 adapt_to_app: true,
                 tell_speakers_apart: true,
+                styles: StylePrefs {
+                    personal: StyleName::VeryCasual,
+                    work: StyleName::Formal,
+                    email: StyleName::Formal,
+                    other: StyleName::Casual,
+                },
             })
             .expect("save");
         assert!(!store.prefs().voice_commands);
         assert!(store.prefs().adapt_to_app);
         assert!(store.prefs().tell_speakers_apart);
+        assert_eq!(store.prefs().styles.personal, StyleName::VeryCasual);
+        assert_eq!(store.prefs().styles.other, StyleName::Casual);
         store.set_prefs(Prefs::default()).expect("save");
         assert!(store.prefs().voice_commands);
+    }
+
+    #[test]
+    fn styles_default_to_casual_messages_and_formal_email() {
+        let (_dir, store) = store();
+        let styles = store.prefs().styles;
+        assert_eq!(styles.personal, StyleName::Casual);
+        assert_eq!(styles.work, StyleName::Casual);
+        assert_eq!(styles.email, StyleName::Formal);
+        assert_eq!(styles.other, StyleName::Formal);
+        // A value written by a newer app that this one does not know.
+        store
+            .conn()
+            .expect("conn")
+            .execute(
+                "INSERT INTO prefs (key, value) VALUES ('style_email', 'pirate')",
+                [],
+            )
+            .expect("insert");
+        assert_eq!(store.prefs().styles.email, StyleName::Formal);
     }
 }

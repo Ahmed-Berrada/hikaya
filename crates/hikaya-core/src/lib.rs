@@ -15,5 +15,6 @@ pub mod language;
 pub mod meeting;
 pub mod rules;
 pub mod snippets;
+pub mod style;
 pub mod sync;
 pub mod token;

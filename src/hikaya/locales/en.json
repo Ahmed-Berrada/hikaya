@@ -61,15 +61,25 @@
     },
     "adapt": {
       "title": "Adapt to the app",
-      "description": "Hikaya notes which app you dictate into and adjusts the AI cleanup to it. Windows only for now.",
+      "description": "Hikaya notes which app you dictate into and writes in the style you choose for it. Windows only for now.",
       "toggle": "Adapt to the app you dictate into",
       "toggleHint": "Off, every app gets the same cleanup.",
-      "chat": "Chats (Slack, Teams, WhatsApp…)",
-      "chatDoes": "casual, no period after one short sentence",
       "terminal": "Terminals",
       "terminalDoes": "commands stay in lowercase, as spoken",
       "code": "Code editors",
-      "codeDoes": "code words, file names and symbols kept"
+      "codeDoes": "code words, file names and symbols kept",
+      "styles": {
+        "personal": "Personal messages (WhatsApp, Discord, Telegram…)",
+        "work": "Work messages (Slack, Teams…)",
+        "email": "Email",
+        "other": "Everything else",
+        "formal": "Formal",
+        "formalExample": "Capital letter and final period.",
+        "casual": "Casual",
+        "casualExample": "Capital letter, no period after one sentence",
+        "very_casual": "Very casual",
+        "very_casualExample": "lowercase start, no final period"
+      }
     }
   },
   "correction": {

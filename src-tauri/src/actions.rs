@@ -517,6 +517,9 @@ pub(crate) async fn process_transcription_output(
         }
     }
 
+    // Hikaya: the style chosen for the app dictated into.
+    let final_text = crate::hikaya::stage::finish(app, final_text);
+
     ProcessedTranscription {
         final_text,
         post_processed_text,
