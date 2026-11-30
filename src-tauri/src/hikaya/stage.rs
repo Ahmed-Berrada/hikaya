@@ -111,6 +111,29 @@ pub fn apply(app: &AppHandle, text: String) -> String {
     )
 }
 
+/// Writes the finished dictation in the style chosen for the app it goes
+/// into (Learning → Adapt to the app). Text for an unknown app, a code
+/// editor or a terminal is left as it is.
+pub fn finish(app: &AppHandle, text: String) -> String {
+    let Some(prefs) = app
+        .try_state::<Arc<LearningStore>>()
+        .map(|store| store.prefs())
+    else {
+        return text;
+    };
+    if !prefs.adapt_to_app {
+        return text;
+    }
+    let Some(category) = super::target::current()
+        .as_ref()
+        .and_then(hikaya_core::style::category)
+    else {
+        return text;
+    };
+    let styles: hikaya_core::style::Styles = prefs.styles.into();
+    hikaya_core::style::apply(&text, styles.for_category(category))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
