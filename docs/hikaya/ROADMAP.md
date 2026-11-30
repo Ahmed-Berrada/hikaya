@@ -43,9 +43,9 @@ Ship a small version, use it daily, then fix what hurts. Each phase ends with a 
 
 ## Phases
 
-Status as of 2026-11-29: v0.1–v0.4, phone recording (v0.5) and Flow-grade dictation (v0.6) are
-built and tested on Linux, with telling speakers apart as a beta; 0.6.2 is the build waiting for the
-first Windows test. The hub runs on
+Status as of 2026-11-30: v0.1–v0.4, phone recording (v0.5), Flow-grade dictation (v0.6) and the
+built-in local AI with styles (v0.7) are built and tested on Linux, with telling speakers apart as a
+beta; 0.7.0 is the build waiting for the first Windows test. The hub runs on
 the owner's home server. Model accuracy is measured in [BASELINE.md](BASELINE.md).
 
 ### v0.1: Dictation baseline (done)
@@ -121,6 +121,16 @@ What still separates Hikaya's dictation from the best cloud tools, all done loca
   translation was asked, is refused. Done; checked with `eval/command/`, to try on Windows.
 - **Snippets**: a short spoken cue ("my address", "mon lien calendly") types a saved text, line
   breaks included, synced to the other computers through the hub. Done.
+
+### v0.7: Ready to use, all on this computer (done, in 0.7.0)
+
+- **AI on this computer** (ADR 0006): one download from the main window fetches llama.cpp's server
+  and Qwen3-4B-Instruct (2.5 GB, checked by SHA-256); cleanup, command mode and summaries then run
+  on the PC's GPU with no Ollama, account or network. Done; the real download is untested here.
+- **Styles**: Formal, Casual or Very casual for personal messages, work messages, email and
+  everything else, applied in code after the cleanup. Done; to try on Windows.
+- Not planned: Wispr Flow's whisper mode for truly whispered speech, which needs models trained
+  for it.
 
 ## Evaluation data
 
