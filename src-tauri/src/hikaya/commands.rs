@@ -207,12 +207,22 @@ pub fn hikaya_local_ai_status() -> super::local_ai::LocalAiStatus {
 #[tauri::command]
 #[specta::specta]
 pub async fn hikaya_local_ai_install(app: AppHandle) -> Result<(), String> {
-    super::local_ai::install(&app).await.map_err(text_error)?;
+    let finished = super::local_ai::install(&app).await.map_err(text_error)?;
+    if !finished {
+        return Ok(());
+    }
     let settings = crate::settings::get_settings(&app);
     if !settings.post_process_enabled {
         use_local_ai(&app);
     }
     Ok(())
+}
+
+/// Stops the download of the AI on this computer; the next one resumes.
+#[tauri::command]
+#[specta::specta]
+pub fn hikaya_local_ai_cancel() {
+    super::local_ai::cancel_install();
 }
 
 /// Makes the AI on this computer the one cleanup uses, with Hikaya's prompt.

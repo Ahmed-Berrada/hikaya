@@ -97,12 +97,20 @@ export const LocalAiPanel: React.FC = () => {
             style={{ width: `${percent}%` }}
           />
         </div>
-        <p className="text-sm text-ink-3">
-          {t("hikaya.localAi.progress", {
-            done: gigabytes(progress.done, locale),
-            total: gigabytes(progress.total, locale),
-          })}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink-3">
+            {t("hikaya.localAi.progress", {
+              done: gigabytes(progress.done, locale),
+              total: gigabytes(progress.total, locale),
+            })}
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => void commands.hikayaLocalAiCancel()}
+          >
+            {t("hikaya.localAi.cancel")}
+          </Button>
+        </div>
       </div>
     );
   } else if (!status.installed) {

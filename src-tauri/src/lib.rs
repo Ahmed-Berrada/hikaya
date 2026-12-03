@@ -835,6 +835,7 @@ pub fn run(cli_args: CliArgs) {
             hikaya::commands::hikaya_local_ai_status,
             hikaya::commands::hikaya_local_ai_install,
             hikaya::commands::hikaya_local_ai_use,
+            hikaya::commands::hikaya_local_ai_cancel,
             hikaya::commands::hikaya_list_snippets,
             hikaya::commands::hikaya_save_snippet,
             hikaya::commands::hikaya_delete_snippet,

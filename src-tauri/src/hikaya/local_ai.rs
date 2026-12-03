@@ -103,6 +103,8 @@ const START_TIMEOUT: Duration = Duration::from_secs(120);
 static DIR: OnceLock<PathBuf> = OnceLock::new();
 static SERVER: Mutex<Option<Server>> = Mutex::new(None);
 static INSTALLING: AtomicBool = AtomicBool::new(false);
+/// Set by the Cancel button; the download stops at its next piece.
+static CANCEL: AtomicBool = AtomicBool::new(false);
 /// Set when the server failed on the GPU, so later starts in this session
 /// go straight to the processor.
 static CPU_ONLY: AtomicBool = AtomicBool::new(false);
@@ -217,8 +219,23 @@ impl Drop for Installing {
     }
 }
 
+/// Stops a download under way; what arrived is kept, and the next download
+/// resumes from it.
+pub fn cancel_install() {
+    CANCEL.store(true, Ordering::SeqCst);
+}
+
 /// Downloads and checks the engine and the model, reporting progress.
-pub async fn install(app: &AppHandle) -> Result<()> {
+/// Returns `false` when the user cancelled it.
+pub async fn install(app: &AppHandle) -> Result<bool> {
+    match install_files(app).await {
+        Ok(()) => Ok(true),
+        Err(e) if e.downcast_ref::<download::Cancelled>().is_some() => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+async fn install_files(app: &AppHandle) -> Result<()> {
     if !supported() {
         bail!("there is no local AI build for this computer yet");
     }
@@ -226,12 +243,13 @@ pub async fn install(app: &AppHandle) -> Result<()> {
         bail!("the download is already under way");
     }
     let _installing = Installing;
+    CANCEL.store(false, Ordering::SeqCst);
     let dir = dir()?.clone();
     let total = ENGINE.size + WEIGHTS.size;
     let report = |offset: u64| {
         let app = app.clone();
         let mut last = Instant::now() - Duration::from_secs(1);
-        move |done: u64, _: u64| {
+        move |done: u64, _: u64| -> bool {
             // A few updates a second are enough for a progress bar.
             if last.elapsed() >= Duration::from_millis(250) {
                 last = Instant::now();
@@ -243,6 +261,7 @@ pub async fn install(app: &AppHandle) -> Result<()> {
                     },
                 );
             }
+            !CANCEL.load(Ordering::SeqCst)
         }
     };
     let archive = engine_archive(&dir);
@@ -537,14 +556,14 @@ mod tests {
         init(&home);
         let dir = dir().expect("dir").clone();
         tauri::async_runtime::block_on(async {
-            download::fetch(&ENGINE, &engine_archive(&dir), |_, _| {})
+            download::fetch(&ENGINE, &engine_archive(&dir), |_, _| true)
                 .await
                 .expect("engine");
             if server_binary(&dir).is_none() {
                 download::unpack(&engine_archive(&dir), &dir.join(ENGINE_DIR)).expect("unpack");
                 make_executable(&dir).expect("chmod");
             }
-            download::fetch(&WEIGHTS, &weights_path(&dir), |_, _| {})
+            download::fetch(&WEIGHTS, &weights_path(&dir), |_, _| true)
                 .await
                 .expect("weights");
         });

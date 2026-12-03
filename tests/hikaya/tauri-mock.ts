@@ -172,6 +172,7 @@ export const mockTauri = async (page: Page, options: MockOptions = {}) => {
         hikaya_local_ai_install: () =>
           new Promise((resolve) => {
             state.localAi.installing = true;
+            (state as any).cancelInstall = () => resolve(null);
             state.finishInstall = () => {
               state.localAi = {
                 ...state.localAi,
@@ -188,6 +189,13 @@ export const mockTauri = async (page: Page, options: MockOptions = {}) => {
               resolve(null);
             };
           }),
+        hikaya_local_ai_cancel: () => {
+          // The pending install returns without installing, as in Rust.
+          state.localAi.installing = false;
+          state.finishInstall = null;
+          (state as any).cancelInstall?.();
+          return null;
+        },
         hikaya_local_ai_use: () => {
           settings.post_process_enabled = true;
           settings.post_process_provider_id = "hikaya_local";

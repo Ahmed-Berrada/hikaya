@@ -78,6 +78,23 @@ test.describe("AI on this computer", () => {
   });
 });
 
+test("a download can be cancelled and started again", async ({ page }) => {
+  await mockTauri(page, { settings: { post_process_enabled: false } });
+  await openLearning(page);
+  await page.getByRole("button", { name: "Download the AI" }).click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+  await expect(page.getByText(/resumes where it left off/)).toBeVisible();
+  const calls = await page.evaluate(() =>
+    (window as any).__HIKAYA_MOCK__.state.calls.map((c: any) => c.cmd),
+  );
+  expect(calls).toContain("hikaya_local_ai_cancel");
+  await expect(
+    page.getByRole("button", { name: "Download the AI" }),
+  ).toBeVisible();
+});
+
 test.describe("Offer on the main screen", () => {
   test("is shown until downloaded or dismissed", async ({ page }) => {
     await mockTauri(page, { settings: { post_process_enabled: false } });
