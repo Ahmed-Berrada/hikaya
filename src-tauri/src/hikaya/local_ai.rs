@@ -103,6 +103,18 @@ const START_TIMEOUT: Duration = Duration::from_secs(120);
 static DIR: OnceLock<PathBuf> = OnceLock::new();
 static SERVER: Mutex<Option<Server>> = Mutex::new(None);
 static INSTALLING: AtomicBool = AtomicBool::new(false);
+/// Set when the server failed on the GPU, so later starts in this session
+/// go straight to the processor.
+static CPU_ONLY: AtomicBool = AtomicBool::new(false);
+
+/// All layers on the GPU when there is one, none when it failed.
+fn gpu_layers(on_gpu: bool) -> &'static str {
+    if on_gpu {
+        "999"
+    } else {
+        "0"
+    }
+}
 
 struct Server {
     child: Child,
@@ -286,7 +298,18 @@ pub fn ensure_running() -> Result<String> {
         }
         log::warn!("The local AI server had stopped; starting it again");
     }
-    let started = start(dir)?;
+    let on_gpu = !CPU_ONLY.load(Ordering::SeqCst);
+    let started = match start(dir, on_gpu) {
+        Ok(started) => started,
+        // A card with too little memory, or a driver the engine cannot use,
+        // stops the server while the model loads: try the processor alone.
+        Err(e) if on_gpu => {
+            log::warn!("The local AI did not start on the GPU ({e:#}); trying the processor");
+            CPU_ONLY.store(true, Ordering::SeqCst);
+            start(dir, false)?
+        }
+        Err(e) => return Err(e),
+    };
     let url = started.url.clone();
     *server = Some(started);
     Ok(url)
@@ -297,7 +320,7 @@ fn free_port() -> Result<u16> {
     Ok(listener.local_addr()?.port())
 }
 
-fn start(dir: &Path) -> Result<Server> {
+fn start(dir: &Path, on_gpu: bool) -> Result<Server> {
     let binary = server_binary(dir).context("llama-server is missing")?;
     let port = free_port()?;
     let log_path = dir.join("llama-server.log");
@@ -309,8 +332,8 @@ fn start(dir: &Path) -> Result<Server> {
         .arg(weights_path(dir))
         .args(["--host", "127.0.0.1", "--port", &port.to_string()])
         .args(["--ctx-size", &CONTEXT_TOKENS.to_string()])
-        // All layers on the GPU when there is one; the CPU otherwise.
-        .args(["--n-gpu-layers", "999"])
+        // On the GPU when there is one, unless it already failed this session.
+        .args(["--n-gpu-layers", gpu_layers(on_gpu)])
         .args(["--alias", MODEL])
         .arg("--no-webui")
         .stdin(Stdio::null())
@@ -489,6 +512,12 @@ mod tests {
         std::fs::write(nested.join(name), b"x").expect("write");
         assert_eq!(server_binary(dir.path()), Some(nested.join(name)));
         assert!(!installed(dir.path()), "nothing downloaded yet");
+    }
+
+    #[test]
+    fn the_processor_is_the_fallback() {
+        assert_eq!(gpu_layers(true), "999");
+        assert_eq!(gpu_layers(false), "0");
     }
 
     #[test]
