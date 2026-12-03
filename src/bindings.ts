@@ -1145,6 +1145,12 @@ async hikayaLocalAiUse() : Promise<Result<null, string>> {
 }
 },
 /**
+ * Stops the download of the AI on this computer; the next one resumes.
+ */
+async hikayaLocalAiCancel() : Promise<void> {
+    await TAURI_INVOKE("hikaya_local_ai_cancel");
+},
+/**
  * The user's snippets, by cue.
  */
 async hikayaListSnippets() : Promise<Result<StoredSnippet[], string>> {

@@ -287,7 +287,7 @@
     "title": "AI on this computer",
     "description": "Cleans up what you dictate, edits selected text and summarizes meetings without sending anything anywhere. One download, then it works offline.",
     "unsupported": "There is no local AI build for this system yet. Choose a provider in Post Processing instead.",
-    "notInstalled": "Not downloaded yet: {{size}} GB, once. It uses your graphics card when there is one.",
+    "notInstalled": "Not downloaded yet: {{size}} GB, once. It uses your graphics card when there is one. A download you stop resumes where it left off.",
     "install": "Download the AI",
     "downloading": "Downloading the AI",
     "progress": "{{done}} of {{total}} GB downloaded. You can keep using Hikaya meanwhile.",
@@ -299,6 +299,7 @@
       "install": "The download did not finish",
       "use": "Could not switch to the AI on this computer"
     },
-    "notNow": "Not now"
+    "notNow": "Not now",
+    "cancel": "Cancel"
   }
 }

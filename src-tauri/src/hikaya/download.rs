@@ -48,12 +48,29 @@ pub fn sha256_of(path: &Path) -> Result<String> {
     Ok(format!("{:x}", hasher.finalize()))
 }
 
+/// The user stopped the download; what arrived is kept for next time.
+#[derive(Debug)]
+pub struct Cancelled;
+
+impl std::fmt::Display for Cancelled {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("the download was cancelled")
+    }
+}
+
+impl std::error::Error for Cancelled {}
+
 /// Downloads `pinned` to `path` unless it is already there. The bytes go to
 /// `path.part` while they are hashed; the file takes its real name only when
-/// the hash matches. `progress` receives (bytes so far, total).
-pub async fn fetch(pinned: &Pinned, path: &Path, mut progress: impl FnMut(u64, u64)) -> Result<()> {
+/// the hash matches. `progress` receives (bytes so far, total) and returns
+/// whether to go on; stopping keeps `path.part` and fails with [`Cancelled`].
+pub async fn fetch(
+    pinned: &Pinned,
+    path: &Path,
+    mut progress: impl FnMut(u64, u64) -> bool,
+) -> Result<()> {
     if is_present(path, pinned) {
-        progress(pinned.size, pinned.size);
+        let _ = progress(pinned.size, pinned.size);
         return Ok(());
     }
     if let Some(dir) = path.parent() {
@@ -109,7 +126,9 @@ pub async fn fetch(pinned: &Pinned, path: &Path, mut progress: impl FnMut(u64, u
     if resumed {
         log::info!("Resuming {} at {done} bytes", pinned.url);
     }
-    progress(done, total);
+    if !progress(done, total) {
+        return Err(Cancelled.into());
+    }
     let mut stream = response.bytes_stream();
     while let Some(chunk) = stream.next().await {
         let chunk = chunk.with_context(|| format!("downloading {}", pinned.url))?;
@@ -117,7 +136,10 @@ pub async fn fetch(pinned: &Pinned, path: &Path, mut progress: impl FnMut(u64, u
         file.write_all(&chunk)
             .with_context(|| format!("writing {}", partial.display()))?;
         done += chunk.len() as u64;
-        progress(done, total);
+        if !progress(done, total) {
+            file.sync_all()?;
+            return Err(Cancelled.into());
+        }
     }
     file.sync_all()?;
     drop(file);
@@ -248,7 +270,11 @@ mod tests {
         let dir = tempfile::tempdir().expect("dir");
         let path = dir.path().join("model.gguf");
         let mut last = (0, 0);
-        tauri::async_runtime::block_on(fetch(&pinned, &path, |d, t| last = (d, t))).expect("fetch");
+        tauri::async_runtime::block_on(fetch(&pinned, &path, |d, t| {
+            last = (d, t);
+            true
+        }))
+        .expect("fetch");
         assert_eq!(std::fs::read(&path).expect("read"), body);
         assert!(is_present(&path, &pinned));
         assert_eq!(last, (pinned.size, pinned.size));
@@ -263,7 +289,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("dir");
         let path = dir.path().join("model.gguf");
         std::fs::write(path.with_extension("part"), &body[..120_000]).expect("part");
-        tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| {})).expect("fetch");
+        tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| true)).expect("fetch");
         assert_eq!(std::fs::read(&path).expect("read"), body);
         assert_eq!(*seen.lock().expect("log"), vec![Some("120000".to_string())]);
     }
@@ -276,8 +302,28 @@ mod tests {
         let dir = tempfile::tempdir().expect("dir");
         let path = dir.path().join("model.gguf");
         std::fs::write(path.with_extension("part"), &body[..120_000]).expect("part");
-        tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| {})).expect("fetch");
+        tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| true)).expect("fetch");
         assert_eq!(std::fs::read(&path).expect("read"), body);
+    }
+
+    #[test]
+    fn a_cancelled_download_keeps_what_arrived_and_resumes() {
+        let body = body();
+        let (url, seen) = serve(body.clone(), true);
+        let pinned = pinned_for(url, &body);
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("model.gguf");
+        let stopped =
+            tauri::async_runtime::block_on(fetch(&pinned, &path, |done, _| done < 50_000));
+        let error = stopped.expect_err("cancelled");
+        assert!(error.downcast_ref::<Cancelled>().is_some());
+        let kept = std::fs::metadata(path.with_extension("part"))
+            .expect("part")
+            .len();
+        assert!(kept >= 50_000 && kept < body.len() as u64, "kept {kept}");
+        tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| true)).expect("resume");
+        assert_eq!(std::fs::read(&path).expect("read"), body);
+        assert_eq!(seen.lock().expect("log")[1], Some(kept.to_string()));
     }
 
     #[test]
@@ -288,7 +334,7 @@ mod tests {
         pinned.sha256 = "0000000000000000000000000000000000000000000000000000000000000000";
         let dir = tempfile::tempdir().expect("dir");
         let path = dir.path().join("model.gguf");
-        assert!(tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| {})).is_err());
+        assert!(tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| true)).is_err());
         assert!(!path.exists());
         assert!(!path.with_extension("part").exists());
     }
