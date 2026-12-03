@@ -65,18 +65,51 @@ pub async fn fetch(pinned: &Pinned, path: &Path, mut progress: impl FnMut(u64, u
         // A stalled one is cut by the read timeout.
         .read_timeout(Duration::from_secs(60))
         .build()?;
-    let response = client
-        .get(pinned.url)
+    let partial = path.with_extension("part");
+    // A download cut short resumes where it stopped: what is already on disk
+    // is hashed again, and only the rest is asked for.
+    let mut hasher = Sha256::new();
+    let mut done = 0u64;
+    let already = std::fs::metadata(&partial).map_or(0, |m| m.len());
+    if already > 0 && already < pinned.size {
+        let mut existing = std::fs::File::open(&partial)?;
+        let mut buffer = vec![0u8; 1 << 20];
+        loop {
+            let read = existing.read(&mut buffer)?;
+            if read == 0 {
+                break;
+            }
+            hasher.update(&buffer[..read]);
+        }
+        done = already;
+    }
+    let mut request = client.get(pinned.url);
+    if done > 0 {
+        request = request.header(reqwest::header::RANGE, format!("bytes={done}-"));
+    }
+    let response = request
         .send()
         .await
         .and_then(reqwest::Response::error_for_status)
         .with_context(|| format!("downloading {}", pinned.url))?;
-    let total = response.content_length().unwrap_or(pinned.size);
-    let partial = path.with_extension("part");
-    let mut file = std::fs::File::create(&partial)
-        .with_context(|| format!("creating {}", partial.display()))?;
-    let mut hasher = Sha256::new();
-    let mut done = 0u64;
+    let resumed = done > 0 && response.status() == reqwest::StatusCode::PARTIAL_CONTENT;
+    if !resumed {
+        // The server sent the whole file: start over.
+        hasher = Sha256::new();
+        done = 0;
+    }
+    let total = pinned.size;
+    let mut file = std::fs::OpenOptions::new()
+        .create(true)
+        .write(true)
+        .append(resumed)
+        .truncate(!resumed)
+        .open(&partial)
+        .with_context(|| format!("opening {}", partial.display()))?;
+    if resumed {
+        log::info!("Resuming {} at {done} bytes", pinned.url);
+    }
+    progress(done, total);
     let mut stream = response.bytes_stream();
     while let Some(chunk) = stream.next().await {
         let chunk = chunk.with_context(|| format!("downloading {}", pinned.url))?;
@@ -149,6 +182,116 @@ pub fn unpack(archive: &Path, dir: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{BufRead, BufReader};
+    use std::sync::{Arc, Mutex};
+
+    /// A one-file HTTP server on loopback. It answers Range requests with
+    /// 206 when `ranges` is true, and records each request's Range header.
+    fn serve(body: Vec<u8>, ranges: bool) -> (String, Arc<Mutex<Vec<Option<String>>>>) {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let url = format!("http://{}/file", listener.local_addr().expect("addr"));
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = seen.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { return };
+                let mut reader = BufReader::new(stream.try_clone().expect("clone"));
+                let mut range = None;
+                loop {
+                    let mut line = String::new();
+                    if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                        break;
+                    }
+                    if let Some(value) = line.to_lowercase().strip_prefix("range: bytes=") {
+                        range = Some(value.trim().trim_end_matches('-').to_string());
+                    }
+                }
+                log.lock().expect("log").push(range.clone());
+                let from: usize = range
+                    .filter(|_| ranges)
+                    .and_then(|r| r.parse().ok())
+                    .unwrap_or(0);
+                let part = &body[from.min(body.len())..];
+                let status = if from > 0 {
+                    "206 Partial Content"
+                } else {
+                    "200 OK"
+                };
+                let head = format!(
+                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    part.len()
+                );
+                let _ = stream.write_all(head.as_bytes());
+                let _ = stream.write_all(part);
+            }
+        });
+        (url, seen)
+    }
+
+    fn pinned_for(url: String, body: &[u8]) -> Pinned {
+        Pinned {
+            url: Box::leak(url.into_boxed_str()),
+            sha256: Box::leak(format!("{:x}", Sha256::digest(body)).into_boxed_str()),
+            size: body.len() as u64,
+        }
+    }
+
+    fn body() -> Vec<u8> {
+        (0..300_000u32).map(|i| (i % 251) as u8).collect()
+    }
+
+    #[test]
+    fn a_file_downloads_and_is_checked() {
+        let body = body();
+        let (url, seen) = serve(body.clone(), true);
+        let pinned = pinned_for(url, &body);
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("model.gguf");
+        let mut last = (0, 0);
+        tauri::async_runtime::block_on(fetch(&pinned, &path, |d, t| last = (d, t))).expect("fetch");
+        assert_eq!(std::fs::read(&path).expect("read"), body);
+        assert!(is_present(&path, &pinned));
+        assert_eq!(last, (pinned.size, pinned.size));
+        assert_eq!(*seen.lock().expect("log"), vec![None]);
+    }
+
+    #[test]
+    fn a_cut_download_resumes_where_it_stopped() {
+        let body = body();
+        let (url, seen) = serve(body.clone(), true);
+        let pinned = pinned_for(url, &body);
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("model.gguf");
+        std::fs::write(path.with_extension("part"), &body[..120_000]).expect("part");
+        tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| {})).expect("fetch");
+        assert_eq!(std::fs::read(&path).expect("read"), body);
+        assert_eq!(*seen.lock().expect("log"), vec![Some("120000".to_string())]);
+    }
+
+    #[test]
+    fn a_server_without_ranges_starts_over() {
+        let body = body();
+        let (url, _) = serve(body.clone(), false);
+        let pinned = pinned_for(url, &body);
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("model.gguf");
+        std::fs::write(path.with_extension("part"), &body[..120_000]).expect("part");
+        tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| {})).expect("fetch");
+        assert_eq!(std::fs::read(&path).expect("read"), body);
+    }
+
+    #[test]
+    fn a_wrong_file_is_not_kept() {
+        let body = body();
+        let (url, _) = serve(body.clone(), true);
+        let mut pinned = pinned_for(url, &body);
+        pinned.sha256 = "0000000000000000000000000000000000000000000000000000000000000000";
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("model.gguf");
+        assert!(tauri::async_runtime::block_on(fetch(&pinned, &path, |_, _| {})).is_err());
+        assert!(!path.exists());
+        assert!(!path.with_extension("part").exists());
+    }
 
     #[test]
     fn a_file_counts_as_present_only_with_its_size_and_marker() {
