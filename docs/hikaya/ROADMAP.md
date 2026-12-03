@@ -45,7 +45,7 @@ Ship a small version, use it daily, then fix what hurts. Each phase ends with a 
 
 Status as of 2026-11-30: v0.1–v0.4, phone recording (v0.5), Flow-grade dictation (v0.6) and the
 built-in local AI with styles and learning from edits (v0.7) are built and tested on Linux, with
-telling speakers apart as a beta; 0.8.0 is the build waiting for the first Windows test. The hub runs on
+telling speakers apart as a beta; 0.8.1 is the build waiting for the first Windows test. The hub runs on
 the owner's home server. Model accuracy is measured in [BASELINE.md](BASELINE.md).
 
 ### v0.1: Dictation baseline (done)
