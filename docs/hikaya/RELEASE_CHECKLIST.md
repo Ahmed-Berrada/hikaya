@@ -69,6 +69,10 @@ Open Notepad and use the transcribe shortcut.
       "a med → Ahmed". Try the same in Outlook \_\_\_, Word \_\_\_, Slack \_\_\_, Teams \_\_\_,
       a browser text box \_\_\_ (works / not).
 
+- [ ] Learning → Train on your voice: turn on keeping. Correct a dictation in History: the count
+      goes up by one and Open the folder shows its `.wav`. Then run
+      `python train\voice\measure.py "$env:APPDATA\com.ahmedberrada.hikaya\hikaya-voice"`.
+
 ## Meetings
 
 - [ ] Meetings → Start recording. Play a YouTube talk through the speakers and speak into the
