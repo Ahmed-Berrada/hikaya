@@ -8,7 +8,7 @@ Hikaya (حكاية, Darija for "a story, a telling") is a fork of [Handy](https:
 
 The roadmap has the detail: [docs/hikaya/ROADMAP.md](docs/hikaya/ROADMAP.md). Decisions are in [docs/adr/](docs/adr/). The Hikaya code lives apart from Handy's, in `crates/hikaya-core` (text logic, no Tauri), `crates/hikaya-capture` (meeting audio), `crates/hikaya-foreground` (active app), `src-tauri/src/hikaya/`, and `hub/`.
 
-**Built and tested on Linux (version 0.10.0):**
+**Built and tested on Linux (version 0.10.1):**
 
 - **AI on this computer**: one 2.5 GB download (llama.cpp and Qwen3 4B) and the cleanup, command mode and summaries run on your GPU, with no Ollama or account (ADR 0006).
 - **Learning from your edits** (Windows): fix a word where Hikaya typed it, and a fix made twice becomes a suggested rule.
