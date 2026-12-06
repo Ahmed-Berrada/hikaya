@@ -16,7 +16,7 @@ interface HikayaMarkProps {
 }
 
 /**
- * Hikaya's mark: a lowercase h and a safety-yellow block cursor, the text
+ * Hikaya's mark: a lowercase h and a saffron block cursor, the text
  * appearing as you speak. Decorative; the name is said next to it.
  */
 const HikayaMark: React.FC<HikayaMarkProps> = ({
@@ -32,16 +32,16 @@ const HikayaMark: React.FC<HikayaMarkProps> = ({
     aria-hidden="true"
     className={`shrink-0 ${className}`}
   >
-    {tile && <rect width="100" height="100" rx="22" fill="#121417" />}
+    {tile && <rect width="100" height="100" rx="22" fill="#2e44b8" />}
     <g transform={tile ? "translate(14 14) scale(0.72)" : undefined}>
-      <path d={H_PATH} fill={tile ? "#f7f8f9" : "currentColor"} />
+      <path d={H_PATH} fill={tile ? "#fffcf2" : "currentColor"} />
       <rect
         x="71"
         y="32"
         width="12"
         height="48"
         rx="1.5"
-        fill="#ffc400"
+        fill="#f6bd4f"
         className={blink ? "hikaya-cursor-blink" : undefined}
       />
     </g>

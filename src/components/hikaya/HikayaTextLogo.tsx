@@ -7,8 +7,8 @@ interface HikayaTextLogoProps {
 }
 
 /**
- * The wordmark: the name in the display face, lowercase, followed by the
- * safety-yellow block cursor of the mark, the text appearing as you speak.
+ * The wordmark: the name in the display serif, lowercase and italic,
+ * followed by the mark's saffron cursor, the text appearing as you speak.
  */
 const HikayaTextLogo: React.FC<HikayaTextLogoProps> = ({
   width,
@@ -22,13 +22,13 @@ const HikayaTextLogo: React.FC<HikayaTextLogoProps> = ({
   >
     <span
       aria-hidden="true"
-      className="font-display text-[28px] font-semibold leading-[0.8] tracking-[-0.035em] lowercase"
+      className="font-display text-[32px] font-medium italic leading-[0.75] tracking-[-0.03em] lowercase"
     >
       {APP_NAME}
     </span>
     <span
       aria-hidden="true"
-      className="mb-[1px] inline-block h-[20px] w-[8px] rounded-[1px] bg-[#ffc400]"
+      className="mb-[1px] inline-block h-[19px] w-[8px] rounded-[2px] bg-[#f6bd4f]"
     />
   </span>
 );
