@@ -67,6 +67,7 @@ export const mockTauri = async (page: Page, options: MockOptions = {}) => {
             other: "formal",
           },
           learn_from_edits: true,
+          keep_voice_samples: false,
         },
         snippets: [] as { id: string; cue: string; text: string }[],
         localAi: {
@@ -168,6 +169,11 @@ export const mockTauri = async (page: Page, options: MockOptions = {}) => {
           state.snippets = state.snippets.filter((s) => s.id !== id);
           return null;
         },
+        hikaya_voice_samples: () => ({
+          count: 3,
+          folder: "/data/hikaya-voice",
+        }),
+        hikaya_open_voice_folder: () => null,
         hikaya_local_ai_status: () => ({ ...state.localAi }),
         hikaya_local_ai_install: () =>
           new Promise((resolve) => {
