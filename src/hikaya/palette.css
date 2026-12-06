@@ -1,73 +1,63 @@
 /*
- * Hikaya's palette: whiteprint + safety yellow, as on ahmedberrada.com.
+ * Hikaya's palette: warm paper, ink, saffron and Majorelle blue.
  *
- * Cool drawing-office greys, true ink, and one safety yellow used as a fill
- * for what is happening now: the recording, the picked item, the focus halo,
- * selected text. In light mode yellow never colors text or edges (it would
- * not read on grey); those take ink. Dark mode is the same sheet in ink, where
- * yellow reads as text too.
+ * An editorial, calm register (cream paper, a serif with italics, soft
+ * shapes, pastel actions outlined in ink), with Moroccan earth colours of
+ * its own: saffron marks what you can act on and what is picked, Majorelle
+ * blue is the icon's tile and the night sheet.
  *
  * Only variables: imported after Handy's src/styles/theme.css by every window,
  * so Handy's components keep their token names and upstream merges stay clean.
  */
 
 :root {
-  --hikaya-ground: #eceef0;
-  --hikaya-sheet: #f7f8f9;
-  --hikaya-ink: #121417;
-  --hikaya-ink-2: #3b4048;
-  --hikaya-muted: #5d636d;
-  --hikaya-yellow: #ffc400;
-  --hikaya-night: #121417;
-  --hikaya-night-sheet: #1a1d22;
-  --hikaya-night-text: #eceef0;
+  --hikaya-paper: #fffcf2;
+  --hikaya-sand: #efe9d8;
+  --hikaya-ink: #1c1a17;
+  --hikaya-ink-2: #4a463f;
+  --hikaya-saffron: #f6bd4f;
+  --hikaya-saffron-soft: #fde7b8;
+  --hikaya-majorelle: #2e44b8;
+  --hikaya-night: #141a33;
+  --hikaya-night-sheet: #1c2341;
+  --hikaya-night-text: #fffcf2;
 
   --light-color-text: var(--hikaya-ink);
-  --light-color-background: var(--hikaya-ground);
-  --light-color-logo-primary: var(--hikaya-yellow);
+  --light-color-background: var(--hikaya-paper);
+  --light-color-logo-primary: var(--hikaya-saffron);
   --light-color-logo-stroke: var(--hikaya-ink);
 
   --dark-color-text: var(--hikaya-night-text);
   --dark-color-background: var(--hikaya-night);
-  --dark-color-logo-primary: var(--hikaya-yellow);
+  --dark-color-logo-primary: var(--hikaya-saffron);
 
-  /* Status keeps its meaning; tones cooled to sit with the greys. */
-  --light-color-warning: #b45309;
-  --light-color-error: #b33526;
-  --light-color-moss: #17703f;
-  --dark-color-warning: #fbbf24;
-  --dark-color-error: #f2836f;
-  --dark-color-moss: #6fc597;
+  /* Status keeps its meaning, in warm tones that sit on paper. */
+  --light-color-warning: #a8590b;
+  --light-color-error: #b23a2a;
+  --light-color-moss: #2f6b4f;
+  --dark-color-warning: #f6bd4f;
+  --dark-color-error: #f08a76;
+  --dark-color-moss: #86c9a4;
 
-  /* Keycaps and picked items: ink, not plum. */
+  /* Keycaps and picked items: ink. */
   --light-color-plum: var(--hikaya-ink);
   --dark-color-plum: var(--hikaya-night-text);
 
-  /* Onboarding's drawn window and desk: plain sheets, no pink wallpaper. */
-  --light-color-demo-window: var(--hikaya-sheet);
+  /* Onboarding's drawn window and desk: paper, and a sand desk. */
+  --light-color-demo-window: var(--hikaya-paper);
   --dark-color-demo-window: var(--hikaya-night-sheet);
-  --light-demo-wallpaper: linear-gradient(160deg, #e2e5e9, #d3d7dd);
-  --dark-demo-wallpaper: linear-gradient(160deg, #1f2329, #121417);
+  --light-demo-wallpaper: linear-gradient(160deg, #f4eedd, #e6dec7);
+  --dark-demo-wallpaper: linear-gradient(160deg, #1f2750, #141a33);
 
   --light-color-wordmark: var(--hikaya-ink);
   --light-color-wordmark-stroke: var(--hikaya-ink);
   --dark-color-wordmark: var(--hikaya-night-text);
   --dark-color-wordmark-stroke: var(--hikaya-night-text);
 
-  /* Greys from the site (muted), shared by both modes. */
-  --color-mid-gray: #6b717b;
+  /* A warm grey, shared by both modes. */
+  --color-mid-gray: #8a8476;
 
-  /* Primary actions (buttons, switches, radios, progress): ink on the light
-     sheet; yellow on the dark one, with ink text (see theme.css). */
-  --color-background-ui: var(--hikaya-ink);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-background-ui: var(--hikaya-yellow);
-  }
-}
-
-:root[data-theme="dark"] {
-  --color-background-ui: var(--hikaya-yellow);
+  /* Primary actions (buttons, switches, radios, progress): saffron, with ink
+     text and an ink edge on buttons (see theme.css). */
+  --color-background-ui: var(--hikaya-saffron);
 }
