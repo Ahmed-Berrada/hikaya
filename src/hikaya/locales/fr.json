@@ -311,5 +311,12 @@
     },
     "notNow": "Pas maintenant",
     "cancel": "Annuler"
+  },
+  "about": {
+    "builtOnHandy": {
+      "title": "Construit sur Handy",
+      "description": "Hikaya est construit sur Handy de CJ Pais, le moteur de reconnaissance vocale open source qu’il prolonge. Merci à Handy et à ses contributeurs.",
+      "button": "Handy sur GitHub"
+    }
   }
 }

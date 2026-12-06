@@ -311,5 +311,12 @@
     },
     "notNow": "Not now",
     "cancel": "Cancel"
+  },
+  "about": {
+    "builtOnHandy": {
+      "title": "Built on Handy",
+      "description": "Hikaya is built on Handy by CJ Pais, the open-source speech-to-text engine it extends. Thank you to Handy and its contributors.",
+      "button": "Handy on GitHub"
+    }
   }
 }

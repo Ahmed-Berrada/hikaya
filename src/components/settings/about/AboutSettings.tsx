@@ -29,11 +29,12 @@ export const AboutSettings: React.FC = () => {
     fetchVersion();
   }, []);
 
-  const handleDonateClick = async () => {
+  // Hikaya: credit the engine it is built on, where Handy asked for donations.
+  const handleHandyClick = async () => {
     try {
-      await openUrl("https://handy.computer/donate");
+      await openUrl("https://github.com/cjpais/Handy");
     } catch (error) {
-      console.error("Failed to open donate link:", error);
+      console.error("Failed to open Handy's page:", error);
     }
   };
 
@@ -54,12 +55,12 @@ export const AboutSettings: React.FC = () => {
         <ShowWhatsNewOnUpdate descriptionMode="tooltip" grouped={true} />
 
         <SettingContainer
-          title={t("settings.about.supportDevelopment.title")}
-          description={t("settings.about.supportDevelopment.description")}
+          title={t("hikaya.about.builtOnHandy.title")}
+          description={t("hikaya.about.builtOnHandy.description")}
           grouped={true}
         >
-          <Button variant="primary" size="md" onClick={handleDonateClick}>
-            {t("settings.about.supportDevelopment.button")}
+          <Button variant="secondary" size="md" onClick={handleHandyClick}>
+            {t("hikaya.about.builtOnHandy.button")}
           </Button>
         </SettingContainer>
 
