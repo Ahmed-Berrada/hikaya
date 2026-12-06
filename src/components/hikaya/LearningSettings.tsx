@@ -38,7 +38,9 @@ const Figure: React.FC<{ label: string; value: string; hint?: string }> = ({
 }) => (
   <div className="flex flex-col gap-0.5" title={hint}>
     <span className="text-xs text-ink-3">{label}</span>
-    <span className="text-lg font-semibold tabular-nums">{value}</span>
+    <span className="font-display text-[28px] leading-none tracking-[-0.02em] tabular-nums">
+      {value}
+    </span>
   </div>
 );
 

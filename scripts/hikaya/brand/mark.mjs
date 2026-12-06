@@ -1,10 +1,11 @@
 // Hikaya's mark: a lowercase h and a block cursor, the text appearing as you
-// speak. The cursor is safety yellow, "what is happening now" on
-// ahmedberrada.com. One 100×100 grid for every size.
+// speak. Paper h on a Majorelle blue tile, saffron cursor. One 100×100 grid
+// for every size.
 
-export const INK = "#121417";
-export const SHEET = "#f7f8f9";
-export const YELLOW = "#ffc400";
+export const INK = "#1c1a17";
+export const SHEET = "#fffcf2";
+export const YELLOW = "#f6bd4f";
+export const TILE = "#2e44b8";
 
 // The h: a stem and an arch, drawn, so no font is needed to render it.
 export const H_PATH =

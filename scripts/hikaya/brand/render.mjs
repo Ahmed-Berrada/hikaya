@@ -3,7 +3,7 @@
 //   bun run tauri icon src-tauri/icons/hikaya-1024.png
 // The tray icons keep Handy's file names, so tray.rs needs no change.
 import { chromium } from "playwright";
-import { mark, INK, SHEET, YELLOW } from "./mark.mjs";
+import { mark, INK, SHEET, YELLOW, TILE } from "./mark.mjs";
 
 const out = (name) =>
   new URL(`../../../src-tauri/${name}`, import.meta.url).pathname;
@@ -45,16 +45,20 @@ const tray = {
     state: "idle",
     warning: true,
   },
-  // Colored (Linux): the app icon's ink tile.
-  "resources/handy.png": { background: INK, inset: 10, state: "idle" },
-  "resources/recording.png": { background: INK, inset: 10, state: "recording" },
+  // Colored (Linux): the app icon's Majorelle tile.
+  "resources/handy.png": { background: TILE, inset: 10, state: "idle" },
+  "resources/recording.png": {
+    background: TILE,
+    inset: 10,
+    state: "recording",
+  },
   "resources/transcribing.png": {
-    background: INK,
+    background: TILE,
     inset: 10,
     state: "transcribing",
   },
   "resources/handy_warning.png": {
-    background: INK,
+    background: TILE,
     inset: 10,
     state: "idle",
     warning: true,
@@ -75,7 +79,7 @@ for (const [name, options] of Object.entries(tray)) {
 }
 // The app icon's master, for `tauri icon`.
 await render(
-  mark({ size: 1024, background: INK, inset: 14, state: "recording" }),
+  mark({ size: 1024, background: TILE, inset: 14, state: "recording" }),
   1024,
   out("icons/hikaya-1024.png"),
 );
