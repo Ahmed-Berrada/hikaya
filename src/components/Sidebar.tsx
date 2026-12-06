@@ -10,12 +10,12 @@ import {
   Sparkles,
   Cpu,
   RefreshCw,
+  SlidersHorizontal,
 } from "lucide-react";
 import HikayaTextLogo from "./hikaya/HikayaTextLogo";
 import { LearningSettings } from "./hikaya/LearningSettings";
 import { HubSettings } from "./hikaya/HubSettings";
 import { MeetingsSettings } from "./hikaya/MeetingsSettings";
-import HandyHand from "./icons/HandyHand";
 import { useSettings } from "../hooks/useSettings";
 import {
   GeneralSettings,
@@ -47,7 +47,7 @@ interface SectionConfig {
 export const SECTIONS_CONFIG = {
   general: {
     labelKey: "sidebar.general",
-    icon: HandyHand,
+    icon: SlidersHorizontal,
     component: GeneralSettings,
     enabled: () => true,
   },

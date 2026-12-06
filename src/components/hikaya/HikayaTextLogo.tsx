@@ -7,8 +7,8 @@ interface HikayaTextLogoProps {
 }
 
 /**
- * The product name as text. It stands in for Handy's drawn wordmark until
- * Hikaya has a logo of its own.
+ * The wordmark: the name in the display face, lowercase, followed by the
+ * safety-yellow block cursor of the mark, the text appearing as you speak.
  */
 const HikayaTextLogo: React.FC<HikayaTextLogoProps> = ({
   width,
@@ -18,9 +18,18 @@ const HikayaTextLogo: React.FC<HikayaTextLogoProps> = ({
     role="img"
     aria-label={APP_NAME}
     style={{ width }}
-    className={`block text-center text-2xl font-bold tracking-tight text-logo-primary select-none ${className}`}
+    className={`flex items-end justify-center gap-[3px] select-none ${className}`}
   >
-    {APP_NAME}
+    <span
+      aria-hidden="true"
+      className="font-display text-[28px] font-semibold leading-[0.8] tracking-[-0.035em] lowercase"
+    >
+      {APP_NAME}
+    </span>
+    <span
+      aria-hidden="true"
+      className="mb-[1px] inline-block h-[20px] w-[8px] rounded-[1px] bg-[#ffc400]"
+    />
   </span>
 );
 

@@ -270,3 +270,6 @@
   stroke: var(--color-wordmark-stroke);
   stroke-width: 1;
 }
+
+/* Hikaya: its own look (palette, typefaces, corners); keep it last. */
+@import "./hikaya/theme.css";

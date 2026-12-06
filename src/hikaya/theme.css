@@ -1,0 +1,127 @@
+/*
+ * Hikaya's look for the main window (see palette.css for the colors):
+ * the site's typefaces, sharper corners, paper grain, and the rule that keeps
+ * safety yellow a fill in light mode. Imported once, at the end of App.css.
+ */
+
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/instrument-sans/index.css";
+@import "@fontsource-variable/martian-mono/index.css";
+@import "./palette.css";
+
+@theme {
+  /* Bricolage Grotesque for titles, Instrument Sans for text, Martian Mono
+     for figures and keys: bundled, so nothing is fetched at run time. */
+  --font-display:
+    "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, monospace;
+
+  /* Drawing-office corners: 3px on controls, a little more on panels. */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-panel: 8px;
+}
+
+:root {
+  font-family: var(--font-ui);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--hikaya-yellow);
+  color: var(--hikaya-ink);
+}
+
+/* Paper grain: breaks the flat surface, as on the site. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.3;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/*
+ * Yellow is a fill. In light mode, Handy's accent used as text or as an edge
+ * would be yellow on grey and not read: it becomes ink there. Fills, rings
+ * and the picked item keep the yellow.
+ */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .text-logo-primary,
+  :root:not([data-theme="dark"]) .hover\:text-logo-primary:hover,
+  :root:not([data-theme="dark"]) .group:hover .group-hover\:text-logo-primary {
+    color: var(--hikaya-ink);
+  }
+  :root:not([data-theme="dark"]) .border-logo-primary,
+  :root:not([data-theme="dark"]) .hover\:border-logo-primary:hover {
+    border-color: var(--hikaya-ink);
+  }
+}
+:root[data-theme="light"] .text-logo-primary,
+:root[data-theme="light"] .hover\:text-logo-primary:hover,
+:root[data-theme="light"] .group:hover .group-hover\:text-logo-primary {
+  color: var(--hikaya-ink);
+}
+:root[data-theme="light"] .border-logo-primary,
+:root[data-theme="light"] .hover\:border-logo-primary:hover {
+  border-color: var(--hikaya-ink);
+}
+
+/* Dark mode: primary buttons are yellow, so their text is ink. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bg-background-ui.text-white {
+    color: var(--hikaya-ink);
+  }
+}
+:root[data-theme="dark"] .bg-background-ui.text-white {
+  color: var(--hikaya-ink);
+}
+
+/* The picked item is a band of safety yellow with ink on it, in both modes,
+   as the site's highlight; at 80% it turned mustard on the dark sheet. */
+.bg-logo-primary\/80 {
+  background-color: var(--hikaya-yellow);
+  color: var(--hikaya-ink);
+}
+
+/* White on yellow does not read (the update button): ink instead. */
+.bg-logo-primary.text-white {
+  color: var(--hikaya-ink);
+}
+
+/* Focus: an ink outline with a yellow halo, as on the site. */
+:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--hikaya-yellow);
+  border-radius: 2px;
+}
+
+/* The mark's cursor, waiting for words. */
+.hikaya-cursor-blink {
+  animation: hikaya-blink 1.1s steps(1, end) infinite;
+}
+@keyframes hikaya-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hikaya-cursor-blink {
+    animation: none;
+  }
+}

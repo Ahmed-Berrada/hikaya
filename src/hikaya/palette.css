@@ -1,0 +1,73 @@
+/*
+ * Hikaya's palette: whiteprint + safety yellow, as on ahmedberrada.com.
+ *
+ * Cool drawing-office greys, true ink, and one safety yellow used as a fill
+ * for what is happening now: the recording, the picked item, the focus halo,
+ * selected text. In light mode yellow never colors text or edges (it would
+ * not read on grey); those take ink. Dark mode is the same sheet in ink, where
+ * yellow reads as text too.
+ *
+ * Only variables: imported after Handy's src/styles/theme.css by every window,
+ * so Handy's components keep their token names and upstream merges stay clean.
+ */
+
+:root {
+  --hikaya-ground: #eceef0;
+  --hikaya-sheet: #f7f8f9;
+  --hikaya-ink: #121417;
+  --hikaya-ink-2: #3b4048;
+  --hikaya-muted: #5d636d;
+  --hikaya-yellow: #ffc400;
+  --hikaya-night: #121417;
+  --hikaya-night-sheet: #1a1d22;
+  --hikaya-night-text: #eceef0;
+
+  --light-color-text: var(--hikaya-ink);
+  --light-color-background: var(--hikaya-ground);
+  --light-color-logo-primary: var(--hikaya-yellow);
+  --light-color-logo-stroke: var(--hikaya-ink);
+
+  --dark-color-text: var(--hikaya-night-text);
+  --dark-color-background: var(--hikaya-night);
+  --dark-color-logo-primary: var(--hikaya-yellow);
+
+  /* Status keeps its meaning; tones cooled to sit with the greys. */
+  --light-color-warning: #b45309;
+  --light-color-error: #b33526;
+  --light-color-moss: #17703f;
+  --dark-color-warning: #fbbf24;
+  --dark-color-error: #f2836f;
+  --dark-color-moss: #6fc597;
+
+  /* Keycaps and picked items: ink, not plum. */
+  --light-color-plum: var(--hikaya-ink);
+  --dark-color-plum: var(--hikaya-night-text);
+
+  /* Onboarding's drawn window and desk: plain sheets, no pink wallpaper. */
+  --light-color-demo-window: var(--hikaya-sheet);
+  --dark-color-demo-window: var(--hikaya-night-sheet);
+  --light-demo-wallpaper: linear-gradient(160deg, #e2e5e9, #d3d7dd);
+  --dark-demo-wallpaper: linear-gradient(160deg, #1f2329, #121417);
+
+  --light-color-wordmark: var(--hikaya-ink);
+  --light-color-wordmark-stroke: var(--hikaya-ink);
+  --dark-color-wordmark: var(--hikaya-night-text);
+  --dark-color-wordmark-stroke: var(--hikaya-night-text);
+
+  /* Greys from the site (muted), shared by both modes. */
+  --color-mid-gray: #6b717b;
+
+  /* Primary actions (buttons, switches, radios, progress): ink on the light
+     sheet; yellow on the dark one, with ink text (see theme.css). */
+  --color-background-ui: var(--hikaya-ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-background-ui: var(--hikaya-yellow);
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-background-ui: var(--hikaya-yellow);
+}
