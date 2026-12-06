@@ -1,4 +1,6 @@
 @import "../styles/theme.css";
+/* Hikaya: its palette, so the recording pill is ink and safety yellow. */
+@import "../hikaya/palette.css";
 
 :root {
   --s-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
