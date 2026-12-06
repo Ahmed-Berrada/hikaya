@@ -97,6 +97,8 @@ pub async fn hikaya_correct_history_entry(
         .map_err(text_error)?;
     if let Ok(Some(entry)) = history_manager.get_entry_by_id(id).await {
         sync_worker::on_dictation_corrected(&app, &entry, &corrected_text);
+        let audio = history_manager.recordings_dir().join(&entry.file_name);
+        super::voice::keep(&app, &audio, &before, &corrected_text, "history");
     }
     Ok(learned)
 }
@@ -264,4 +266,23 @@ fn use_local_ai(app: &AppHandle) {
             log::warn!("The local AI did not start: {e:#}");
         }
     });
+}
+
+/// How many voice samples are kept, and where.
+#[tauri::command]
+#[specta::specta]
+pub fn hikaya_voice_samples(app: AppHandle) -> Result<super::voice::VoiceSamples, String> {
+    super::voice::summary(&app).map_err(text_error)
+}
+
+/// Opens the folder of voice samples.
+#[tauri::command]
+#[specta::specta]
+pub fn hikaya_open_voice_folder(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let dir = super::voice::folder(&app).map_err(text_error)?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    app.opener()
+        .open_path(dir.to_string_lossy().to_string(), None::<String>)
+        .map_err(|e| e.to_string())
 }
