@@ -86,6 +86,16 @@
       "description": "Quand vous corrigez un mot tapé par Hikaya directement dans l’app (« a med » → « Ahmed »), Hikaya le remarque, et une correction faite deux fois devient une règle suggérée. Windows uniquement pour l’instant.",
       "toggle": "Apprendre des mots que je corrige là où Hikaya a tapé",
       "toggleHint": "Hikaya lit le champ une fois, sur cet ordinateur, 30 secondes après avoir tapé ou à votre dictée suivante. Il ne garde que les mots corrigés et ne lit jamais les champs de mot de passe."
+    },
+    "voice": {
+      "title": "Entraîner sur votre voix",
+      "description": "Hikaya peut être affiné sur votre façon de parler, sur votre ordinateur. Il apprend des dictées que vous corrigez : chaque correction devient aussi un exemple d’entraînement.",
+      "toggle": "Garder les dictées que je corrige pour l’entraînement",
+      "toggleHint": "Leur enregistrement et le texte corrigé vont dans un dossier de cet ordinateur, jamais sur le hub. Désactivé, rien n’est gardé.",
+      "count_one": "{{count}} enregistrement gardé. Quelques centaines font la différence.",
+      "count_other": "{{count}} enregistrements gardés. Quelques centaines font la différence.",
+      "open": "Ouvrir le dossier",
+      "openError": "Impossible d’ouvrir le dossier"
     }
   },
   "correction": {

@@ -221,6 +221,12 @@ fn pasted_text(entry: &HistoryEntry) -> &str {
 /// Called right after a dictation is saved to history: counts it for the
 /// stats panel and queues it for the hub.
 pub fn on_dictation_saved(app: &AppHandle, entry: &HistoryEntry) {
+    if let Some(history) = app.try_state::<Arc<crate::managers::history::HistoryManager>>() {
+        super::voice::note_saved(
+            history.recordings_dir().join(&entry.file_name),
+            &entry.transcription_text,
+        );
+    }
     if let Some(store) = app.try_state::<Arc<LearningStore>>() {
         let (today, _) = super::stats::local_week();
         if let Err(e) = store.count_dictation(&today, pasted_text(entry)) {

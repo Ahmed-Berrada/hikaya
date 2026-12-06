@@ -233,6 +233,8 @@ pub struct Prefs {
     pub styles: StylePrefs,
     /// Windows: learn from words the user corrects where Hikaya typed.
     pub learn_from_edits: bool,
+    /// Keep corrected dictations' recordings to train on the user's voice.
+    pub keep_voice_samples: bool,
 }
 
 impl Default for Prefs {
@@ -243,6 +245,7 @@ impl Default for Prefs {
             tell_speakers_apart: false,
             styles: hikaya_core::style::Styles::default().into(),
             learn_from_edits: true,
+            keep_voice_samples: false,
         }
     }
 }
@@ -391,6 +394,7 @@ impl LearningStore {
                 adapt_to_app: switch("adapt_to_app", defaults.adapt_to_app)?,
                 tell_speakers_apart: switch("tell_speakers_apart", defaults.tell_speakers_apart)?,
                 learn_from_edits: switch("learn_from_edits", defaults.learn_from_edits)?,
+                keep_voice_samples: switch("keep_voice_samples", defaults.keep_voice_samples)?,
                 styles: StylePrefs {
                     personal: style(STYLE_KEYS[0], d.personal)?,
                     work: style(STYLE_KEYS[1], d.work)?,
@@ -414,6 +418,7 @@ impl LearningStore {
             ("adapt_to_app", prefs.adapt_to_app),
             ("tell_speakers_apart", prefs.tell_speakers_apart),
             ("learn_from_edits", prefs.learn_from_edits),
+            ("keep_voice_samples", prefs.keep_voice_samples),
         ] {
             tx.execute(
                 "INSERT INTO prefs (key, value) VALUES (?1, ?2)
@@ -799,6 +804,7 @@ mod tests {
                     other: StyleName::Casual,
                 },
                 learn_from_edits: false,
+                keep_voice_samples: true,
             })
             .expect("save");
         assert!(!store.prefs().learn_from_edits);

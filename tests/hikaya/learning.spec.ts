@@ -177,6 +177,7 @@ test.describe("Voice commands", () => {
               other: "formal",
             },
             learn_from_edits: true,
+            keep_voice_samples: false,
           },
         },
       },
@@ -240,6 +241,7 @@ test.describe("Voice commands", () => {
               other: "formal",
             },
             learn_from_edits: true,
+            keep_voice_samples: false,
           },
         },
       },
@@ -386,4 +388,28 @@ test("learning from edits can be turned off", async ({ page }) => {
     () => (window as any).__HIKAYA_MOCK__.state.prefs.learn_from_edits,
   );
   expect(saved).toBe(false);
+});
+
+test("keeping voice samples is off until turned on, and shows the count", async ({
+  page,
+}) => {
+  await mockTauri(page);
+  await openLearning(page);
+  const toggle = page.getByRole("checkbox", {
+    name: "Keep the dictations I correct for training",
+  });
+  await expect(toggle).not.toBeChecked();
+  await expect(page.getByText(/3 recordings kept/)).toBeVisible();
+  await flip(toggle);
+  await expect(toggle).toBeChecked();
+  expect(
+    await page.evaluate(
+      () => (window as any).__HIKAYA_MOCK__.state.prefs.keep_voice_samples,
+    ),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Open the folder" }).click();
+  const calls = await page.evaluate(() =>
+    (window as any).__HIKAYA_MOCK__.state.calls.map((c: any) => c.cmd),
+  );
+  expect(calls).toContain("hikaya_open_voice_folder");
 });

@@ -21,6 +21,9 @@ const LOOK_AFTER: Duration = Duration::from_secs(30);
 pub struct Pending {
     typed: String,
     app: String,
+    /// The dictation's recording and what the model heard, for a voice
+    /// sample.
+    recorded: Option<(std::path::PathBuf, String)>,
 }
 
 impl Pending {
@@ -31,6 +34,7 @@ impl Pending {
         Some(Self {
             typed: typed.to_string(),
             app: target.app,
+            recorded: super::voice::last_saved(),
         })
     }
 }
@@ -98,6 +102,11 @@ fn look(app: &AppHandle, generation: Option<u64>) {
         return;
     };
     drop(field);
+    if let Some((audio, heard)) = &pending.recorded {
+        if let Some(text) = super::voice::correct_heard(heard, &pending.typed, &corrected) {
+            super::voice::keep(app, audio, heard, &text, "edit");
+        }
+    }
     let Some(store) = app.try_state::<Arc<LearningStore>>() else {
         return;
     };

@@ -20,6 +20,7 @@ pub mod store;
 pub mod sync;
 pub mod sync_worker;
 pub mod target;
+pub mod voice;
 
 use std::sync::{Arc, OnceLock};
 use store::LearningStore;

@@ -1151,6 +1151,28 @@ async hikayaLocalAiCancel() : Promise<void> {
     await TAURI_INVOKE("hikaya_local_ai_cancel");
 },
 /**
+ * How many voice samples are kept, and where.
+ */
+async hikayaVoiceSamples() : Promise<Result<VoiceSamples, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("hikaya_voice_samples") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Opens the folder of voice samples.
+ */
+async hikayaOpenVoiceFolder() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("hikaya_open_voice_folder") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * The user's snippets, by cue.
  */
 async hikayaListSnippets() : Promise<Result<StoredSnippet[], string>> {
@@ -1848,7 +1870,11 @@ styles: StylePrefs;
 /**
  * Windows: learn from words the user corrects where Hikaya typed.
  */
-learn_from_edits: boolean }
+learn_from_edits: boolean; 
+/**
+ * Keep corrected dictations' recordings to train on the user's voice.
+ */
+keep_voice_samples: boolean }
 /**
  * Recording phase events for windows that follow along (onboarding's Try it).
  */
@@ -2134,6 +2160,18 @@ export type VadBackend = "silero" | "earshot"
  * A name the user gave one voice of a meeting.
  */
 export type VoiceName = { voice: number; name: string }
+/**
+ * What the Learning screen shows.
+ */
+export type VoiceSamples = { 
+/**
+ * Recordings kept so far.
+ */
+count: number; 
+/**
+ * The folder they are in.
+ */
+folder: string }
 export type WindowsMicrophonePermissionStatus = { supported: boolean; overall_access: PermissionAccess; device_access: PermissionAccess; app_access: PermissionAccess; desktop_app_access: PermissionAccess }
 
 /** tauri-specta globals **/

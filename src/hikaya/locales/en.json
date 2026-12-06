@@ -86,6 +86,16 @@
       "description": "When you fix a word Hikaya typed, right in the app (“a med” → “Ahmed”), Hikaya notices, and a fix you make twice becomes a suggested rule. Windows only for now.",
       "toggle": "Learn from words I correct where Hikaya typed",
       "toggleHint": "Hikaya reads the field once, on this computer, 30 seconds after typing or when you next dictate. It keeps only the corrected words, and never reads password fields."
+    },
+    "voice": {
+      "title": "Train on your voice",
+      "description": "Hikaya can be fine-tuned on how you speak, on your own computer. It learns from dictations you correct, so each fix also becomes a training example.",
+      "toggle": "Keep the dictations I correct for training",
+      "toggleHint": "Their recording and corrected text go to a folder on this computer, never to the hub. Off, nothing is kept.",
+      "count_one": "{{count}} recording kept. A few hundred make a difference.",
+      "count_other": "{{count}} recordings kept. A few hundred make a difference.",
+      "open": "Open the folder",
+      "openError": "Could not open the folder"
     }
   },
   "correction": {

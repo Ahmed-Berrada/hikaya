@@ -113,6 +113,56 @@ const APP_KINDS = ["terminal", "code"] as const;
 const STYLE_CATEGORIES = ["personal", "work", "email", "other"] as const;
 const STYLE_NAMES: StyleName[] = ["formal", "casual", "very_casual"];
 
+/** Keeping corrected dictations to fine-tune the speech model on them. */
+const VoicePanel: React.FC<{
+  keep: boolean;
+  saving: boolean;
+  onKeep: (on: boolean) => void;
+}> = ({ keep, saving, onKeep }) => {
+  const { t } = useTranslation();
+  const [count, setCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    void commands.hikayaVoiceSamples().then((result) => {
+      if (result.status === "ok") setCount(result.data.count);
+    });
+  }, [keep]);
+
+  const open = async () => {
+    const result = await commands.hikayaOpenVoiceFolder();
+    if (result.status === "error") {
+      notify({
+        title: t("hikaya.learning.voice.openError"),
+        detail: result.error,
+      });
+    }
+  };
+
+  return (
+    <SettingsGroup
+      title={t("hikaya.learning.voice.title")}
+      description={t("hikaya.learning.voice.description")}
+    >
+      <ToggleSwitch
+        checked={keep}
+        onChange={onKeep}
+        isUpdating={saving}
+        label={t("hikaya.learning.voice.toggle")}
+        description={t("hikaya.learning.voice.toggleHint")}
+        grouped
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <p className="text-sm text-ink-3">
+          {t("hikaya.learning.voice.count", { count: count ?? 0 })}
+        </p>
+        <Button variant="secondary" onClick={() => void open()}>
+          {t("hikaya.learning.voice.open")}
+        </Button>
+      </div>
+    </SettingsGroup>
+  );
+};
+
 /** Hikaya's own switches: voice commands, and adapting to the app. */
 const PrefsPanels: React.FC = () => {
   const { t } = useTranslation();
@@ -155,6 +205,11 @@ const PrefsPanels: React.FC = () => {
           grouped
         />
       </SettingsGroup>
+      <VoicePanel
+        keep={prefs.keep_voice_samples}
+        saving={saving}
+        onKeep={(on) => void save({ keep_voice_samples: on })}
+      />
       <SettingsGroup
         title={t("hikaya.learning.voiceCommands.title")}
         description={t("hikaya.learning.voiceCommands.description")}
