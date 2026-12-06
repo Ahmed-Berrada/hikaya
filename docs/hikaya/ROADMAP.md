@@ -142,6 +142,8 @@ FLEURS, VoxPopuli; EN and FR) plus the user's own recordings, which are never co
 train on scraped video platforms; their terms forbid it. Personalization comes from the learning
 loop. Fine-tuning is only considered if the benchmarks show a gap.
 
-If fine-tuning is needed, it runs on the owner's Windows PC with an NVIDIA GPU (a few hours per
-run), using the user's corrected dictations plus openly licensed EN/FR corpora. The result is a
-model file loaded like any other; nothing about training ships in the app.
+Fine-tuning on the user's voice is built (ADR 0007): Hikaya can keep the dictations the user
+corrects (Learning → Train on your voice, off by default), `train/voice/measure.py` measures the
+model on them, and `train/voice/finetune_whisper.py` trains a LoRA adapter on the PC's GPU and
+converts the result to a GGUF loaded like any other model. Nothing about training ships in the
+app.
