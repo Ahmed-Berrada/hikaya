@@ -1,1 +1,4 @@
+# Keep LF in every checkout, including Windows with core.autocrlf=true: Prettier requires LF,
+# and prompt templates embedded with include_str! must match the LF strings their tests expect.
+* text=auto eol=lf
 src-tauri/src/catalog/catalog.json -text
