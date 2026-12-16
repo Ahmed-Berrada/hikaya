@@ -62,11 +62,7 @@ const Transcript: React.FC<{ lines: MeetingLine[]; voices?: VoiceName[] }> = ({
           <span className="text-xs text-ink-3 tabular-nums me-2">
             {clock(line.start_ms)}
           </span>
-          <span
-            className={`font-semibold me-1 ${line.speaker === "you" ? "text-logo-primary" : ""}`}
-          >
-            {label(line)}:
-          </span>
+          <span className="font-semibold me-1">{label(line)}:</span>
           <span className="whitespace-pre-wrap">{line.text}</span>
         </li>
       ))}
@@ -257,7 +253,7 @@ const Detail: React.FC<{ id: number; onBack: () => void }> = ({
           {t("hikaya.meetings.detail.save")}
         </Button>
       </form>
-      <p className="text-xs text-ink-3">
+      <p className="font-mono text-[11.5px] text-ink-3">
         {new Date(meeting.started_at).toLocaleString(i18n.language)} ·{" "}
         {clock(meeting.duration_ms)} ·{" "}
         {t(`hikaya.meetings.status.${meeting.status}`)}
@@ -275,7 +271,7 @@ const Detail: React.FC<{ id: number; onBack: () => void }> = ({
             </p>
           )}
           <Button
-            variant="primary"
+            variant="secondary"
             size="md"
             disabled={summarizing || busy || lines.length === 0}
             onClick={summarize}
@@ -354,7 +350,7 @@ const Detail: React.FC<{ id: number; onBack: () => void }> = ({
       </SettingsGroup>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="md" onClick={copy}>
+        <Button variant="primary" size="md" onClick={copy}>
           {copied
             ? t("hikaya.meetings.detail.copied")
             : t("hikaya.meetings.detail.copy")}

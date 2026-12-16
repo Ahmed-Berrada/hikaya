@@ -255,12 +255,22 @@ const RecordingOverlay: React.FC = () => {
     : "";
 
   // CSS can't animate to an intrinsic width, so a notice pill gets a measured one.
+  // Measure again once the web fonts load, since the fallback font has other widths.
   useLayoutEffect(() => {
     const probe = noticeProbeRef.current;
     if (!probe) return;
-    setNoticeWidth(
-      Math.ceil(probe.getBoundingClientRect().width) + NOTICE_PILL_CHROME,
-    );
+    let live = true;
+    const measure = () => {
+      if (!live) return;
+      setNoticeWidth(
+        Math.ceil(probe.getBoundingClientRect().width) + NOTICE_PILL_CHROME,
+      );
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    return () => {
+      live = false;
+    };
   }, [noticeTitle, isVisible]);
 
   if (!isVisible && !shownNotice) return null;

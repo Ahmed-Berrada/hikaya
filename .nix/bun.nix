@@ -301,13 +301,13 @@
     url = "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.10.tgz";
     hash = "sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==";
   };
-  "@fontsource-variable/eb-garamond@5.3.0" = fetchurl {
-    url = "https://registry.npmjs.org/@fontsource-variable/eb-garamond/-/eb-garamond-5.3.0.tgz";
-    hash = "sha512-656OJsA9Vv24yhqRZFEzXnzS2AYgKdEILLgHJYLzzXndgcWFKfSXFqzbRI5/6Yk1Yt7UfWrUeppE5nRQPQMwlQ==";
-  };
   "@fontsource-variable/figtree@5.3.0" = fetchurl {
     url = "https://registry.npmjs.org/@fontsource-variable/figtree/-/figtree-5.3.0.tgz";
     hash = "sha512-VRVodD7OiG7apQwE8/2fMjaqpY/a0qRJqL5HtYj8CKIVps+9amaFcdfKmDIf7iqYQx6iPLlArVXAfKeIZmVcNQ==";
+  };
+  "@fontsource-variable/fraunces@5.3.2" = fetchurl {
+    url = "https://registry.npmjs.org/@fontsource-variable/fraunces/-/fraunces-5.3.2.tgz";
+    hash = "sha512-OGyiJOTaae2Wf6PO26LGuXTAgZTV11gb0vqs+F6xpmk5OkUvnCArlIT//2yV78XgYGvrgDPUJzC4Gq9jdso7DQ==";
   };
   "@fontsource-variable/martian-mono@5.3.0" = fetchurl {
     url = "https://registry.npmjs.org/@fontsource-variable/martian-mono/-/martian-mono-5.3.0.tgz";
