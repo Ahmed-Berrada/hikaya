@@ -3,7 +3,7 @@
   "learning": {
     "proposals": {
       "title": "Suggested rules",
-      "description": "You made these corrections more than once. Accept one and Hikaya applies it to every dictation.",
+      "description": "You made these corrections more than once. Accept one and Psst applies it to every dictation.",
       "empty": "No suggestions yet. Correct a dictation in History, and repeated fixes show up here.",
       "count_one": "Corrected {{count}} time",
       "count_other": "Corrected {{count}} times",
@@ -13,7 +13,7 @@
     "rules": {
       "title": "Replacement rules",
       "description": "Whole words only, in any letter case. Rules run on every dictation, before any AI cleanup.",
-      "patternLabel": "When Hikaya writes",
+      "patternLabel": "When Psst writes",
       "patternPlaceholder": "get hub",
       "replacementLabel": "Replace it with",
       "replacementPlaceholder": "GitHub",
@@ -31,7 +31,7 @@
     },
     "stats": {
       "title": "Your dictation",
-      "description": "Counted on this computer since Hikaya was installed.",
+      "description": "Counted on this computer since Psst was installed.",
       "today": "Words today",
       "week": "This week",
       "total": "In total",
@@ -61,7 +61,7 @@
     },
     "adapt": {
       "title": "Adapt to the app",
-      "description": "Hikaya notes which app you dictate into and writes in the style you choose for it. Windows only for now.",
+      "description": "Psst notes which app you dictate into and writes in the style you choose for it. Windows only for now.",
       "toggle": "Adapt to the app you dictate into",
       "toggleHint": "Off, every app gets the same cleanup.",
       "terminal": "Terminals",
@@ -83,13 +83,13 @@
     },
     "edits": {
       "title": "Learn from your edits",
-      "description": "When you fix a word Hikaya typed, right in the app (“a med” → “Ahmed”), Hikaya notices, and a fix you make twice becomes a suggested rule. Windows only for now.",
-      "toggle": "Learn from words I correct where Hikaya typed",
-      "toggleHint": "Hikaya reads the field once, on this computer, 30 seconds after typing or when you next dictate. It keeps only the corrected words, and never reads password fields."
+      "description": "When you fix a word Psst typed, right in the app (“a med” → “Ahmed”), Psst notices, and a fix you make twice becomes a suggested rule. Windows only for now.",
+      "toggle": "Learn from words I correct where Psst typed",
+      "toggleHint": "Psst reads the field once, on this computer, 30 seconds after typing or when you next dictate. It keeps only the corrected words, and never reads password fields."
     },
     "voice": {
       "title": "Train on your voice",
-      "description": "Hikaya can be fine-tuned on how you speak, on your own computer. It learns from dictations you correct, so each fix also becomes a training example.",
+      "description": "Psst can be fine-tuned on how you speak, on your own computer. It learns from dictations you correct, so each fix also becomes a training example.",
       "toggle": "Keep the dictations I correct for training",
       "toggleHint": "Their recording and corrected text go to a folder on this computer, never to the hub. Off, nothing is kept.",
       "count_one": "{{count}} recording kept. A few hundred make a difference.",
@@ -101,7 +101,7 @@
   "correction": {
     "edit": "Correct this text",
     "label": "Corrected text",
-    "hint": "Fix what Hikaya got wrong. It learns from the words you change.",
+    "hint": "Fix what Psst got wrong. It learns from the words you change.",
     "save": "Save correction",
     "cancel": "Cancel",
     "failed": "Couldn't save the correction",
@@ -217,14 +217,14 @@
     },
     "voices": {
       "title": "Voices",
-      "description": "Name the voices Hikaya told apart. The names go into the summary and the exports.",
+      "description": "Name the voices Psst told apart. The names go into the summary and the exports.",
       "nameLabel": "Name of speaker {{n}}",
       "namePlaceholder": "Name",
       "split": "Tell speakers apart",
       "splitting": "Telling speakers apart…",
       "oneVoice": "Only one voice was found, so the transcript is unchanged.",
       "toggle": "Tell speakers apart (beta)",
-      "toggleHint": "After a meeting, Hikaya splits what the other people said by voice (Speaker 1, Speaker 2…) and transcribes it again. It downloads about 32 MB of models the first time and can take a few minutes after a long meeting."
+      "toggleHint": "After a meeting, Psst splits what the other people said by voice (Speaker 1, Speaker 2…) and transcribes it again. It downloads about 32 MB of models the first time and can take a few minutes after a long meeting."
     }
   },
   "problems": {
@@ -260,7 +260,7 @@
     },
     "command_unsupported": {
       "title": "Command Mode Unavailable",
-      "detail": "On Wayland, Hikaya cannot read the selected text. It works on Windows, macOS and X11."
+      "detail": "On Wayland, Psst cannot read the selected text. It works on Windows, macOS and X11."
     },
     "command_focus_moved": {
       "title": "Command Not Applied",
@@ -282,10 +282,10 @@
   },
   "snippets": {
     "title": "Snippets",
-    "description": "Say a short cue and Hikaya types the saved text: your address, a signature, a meeting link. They sync to your other computers through the hub.",
+    "description": "Say a short cue and Psst types the saved text: your address, a signature, a meeting link. They sync to your other computers through the hub.",
     "cueLabel": "When I say",
     "cuePlaceholder": "my address",
-    "textLabel": "Hikaya types",
+    "textLabel": "Psst types",
     "textPlaceholder": "12 rue de la Paix\n75002 Paris",
     "save": "Save snippet",
     "empty": "No snippets yet.",
@@ -300,7 +300,7 @@
     "notInstalled": "Not downloaded yet: {{size}} GB, once. It uses your graphics card when there is one. A download you stop resumes where it left off.",
     "install": "Download the AI",
     "downloading": "Downloading the AI",
-    "progress": "{{done}} of {{total}} GB downloaded. You can keep using Hikaya meanwhile.",
+    "progress": "{{done}} of {{total}} GB downloaded. You can keep using Psst meanwhile.",
     "installed": "Downloaded. Cleanup uses another provider for now.",
     "use": "Use it for cleanup",
     "inUse": "In use for cleanup, command mode and summaries. It starts with your next dictation.",
@@ -315,7 +315,7 @@
   "about": {
     "builtOnHandy": {
       "title": "Built on Handy",
-      "description": "Hikaya is built on Handy by CJ Pais, the open-source speech-to-text engine it extends. Thank you to Handy and its contributors.",
+      "description": "Psst is built on Handy by CJ Pais, the open-source speech-to-text engine it extends. Thank you to Handy and its contributors.",
       "button": "Handy on GitHub"
     }
   }

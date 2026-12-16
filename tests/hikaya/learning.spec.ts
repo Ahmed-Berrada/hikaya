@@ -39,12 +39,12 @@ test.describe("Learning screen", () => {
     await expect(page.getByText("×7")).toBeVisible();
   });
 
-  test("the app is named Hikaya and offers the Learning section", async ({
+  test("the app is named Psst and offers the Learning section", async ({
     page,
   }) => {
     await mockTauri(page);
     await page.goto("/");
-    await expect(page.getByRole("img", { name: "Hikaya" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Psst" })).toBeVisible();
     await expect(page.getByText("Learning", { exact: true })).toBeVisible();
     await expect(page.locator("body")).not.toContainText("Handy");
   });
@@ -59,14 +59,14 @@ test.describe("Learning screen", () => {
 
     const add = page.getByRole("button", { name: "Add rule" });
     await expect(add).toBeDisabled();
-    await page.getByLabel("When Hikaya writes").fill("get hub");
+    await page.getByLabel("When Psst writes").fill("get hub");
     await expect(add).toBeDisabled();
     await page.getByLabel("Replace it with").fill("GitHub");
     await add.click();
 
     await expect(page.getByText("get hub", { exact: true })).toBeVisible();
     await expect(page.getByText("GitHub", { exact: true })).toBeVisible();
-    await expect(page.getByLabel("When Hikaya writes")).toHaveValue("");
+    await expect(page.getByLabel("When Psst writes")).toHaveValue("");
     await expect(page.getByText("No rules yet.")).toBeHidden();
 
     const toggle = page.getByRole("checkbox", {
@@ -85,7 +85,7 @@ test.describe("Learning screen", () => {
   test("Enter in a field adds the rule", async ({ page }) => {
     await mockTauri(page);
     await openLearning(page);
-    await page.getByLabel("When Hikaya writes").fill("clod");
+    await page.getByLabel("When Psst writes").fill("clod");
     await page.getByLabel("Replace it with").fill("Claude");
     await page.getByLabel("Replace it with").press("Enter");
     await expect(page.getByText("Claude", { exact: true })).toBeVisible();
@@ -122,13 +122,13 @@ test.describe("Learning screen", () => {
         throw "a rule needs at least one word to look for";
       };
     });
-    await page.getByLabel("When Hikaya writes").fill("...");
+    await page.getByLabel("When Psst writes").fill("...");
     await page.getByLabel("Replace it with").fill("x");
     await page.getByRole("button", { name: "Add rule" }).click();
     await expect(
       page.getByText("Couldn't save the rule").first(),
     ).toBeVisible();
-    await expect(page.getByLabel("When Hikaya writes")).toHaveValue("...");
+    await expect(page.getByLabel("When Psst writes")).toHaveValue("...");
   });
 
   test("is in French for a French system", async ({ page }) => {
@@ -139,7 +139,7 @@ test.describe("Learning screen", () => {
     await page.goto("/");
     await page.getByText("Apprentissage", { exact: true }).click();
     await expect(page.getByText("Règles de remplacement")).toBeVisible();
-    await expect(page.getByLabel("Quand Hikaya écrit")).toBeVisible();
+    await expect(page.getByLabel("Quand Psst écrit")).toBeVisible();
   });
 });
 
@@ -184,7 +184,7 @@ test.describe("Voice commands", () => {
     ]);
   });
 
-  test("command mode shows its shortcut, named in Hikaya's words", async ({
+  test("command mode shows its shortcut, named in Psst's words", async ({
     page,
   }) => {
     await mockTauri(page);
@@ -270,9 +270,7 @@ test.describe("Snippets", () => {
     await openLearning(page);
     await expect(page.getByText("No snippets yet.")).toBeVisible();
     await page.getByLabel("When I say").fill("my address");
-    await page
-      .getByLabel("Hikaya types")
-      .fill("12 rue de la Paix\n75002 Paris");
+    await page.getByLabel("Psst types").fill("12 rue de la Paix\n75002 Paris");
     await page.getByRole("button", { name: "Save snippet" }).click();
     await expect(page.getByText("“my address”")).toBeVisible();
     await expect(page.getByText("No snippets yet.")).toBeHidden();
@@ -379,7 +377,7 @@ test("learning from edits can be turned off", async ({ page }) => {
   await mockTauri(page);
   await openLearning(page);
   const toggle = page.getByRole("checkbox", {
-    name: "Learn from words I correct where Hikaya typed",
+    name: "Learn from words I correct where Psst typed",
   });
   await expect(toggle).toBeChecked();
   await flip(toggle);

@@ -293,10 +293,8 @@ fn generate_tray_translations() {
         println!("cargo:rerun-if-changed={}", json_path.display());
 
         // Hikaya keeps Handy's translation files unchanged and swaps the
-        // product name when they are loaded (see src/hikaya/brand.ts).
-        let content = fs::read_to_string(&json_path)
-            .unwrap()
-            .replace("Handy", "Hikaya");
+        // product name, Psst, when they are loaded (see src/hikaya/brand.ts).
+        let content = rebrand(&fs::read_to_string(&json_path).unwrap());
         let parsed: serde_json::Value = serde_json::from_str(&content).unwrap();
 
         if let Some(mut tray) = parsed.get("tray").cloned() {
@@ -577,4 +575,27 @@ fn is_command_line_tools_only() -> bool {
         .and_then(|out| String::from_utf8(out.stdout).ok())
         .map(|path| path.trim().ends_with("CommandLineTools"))
         .unwrap_or(false)
+}
+
+/// Replaces "Handy" with the product name, Psst, as a whole word only, like
+/// the `\bHandy\b` swap in src/hikaya/brand.ts. The tray has no strings about
+/// donating to Handy, so brand.ts's exemption has nothing to cover here.
+fn rebrand(text: &str) -> String {
+    const UPSTREAM: &str = "Handy";
+    const APP_NAME: &str = "Psst";
+    let is_word = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+    let mut out = String::with_capacity(text.len());
+    let mut copied = 0;
+    for (at, _) in text.match_indices(UPSTREAM) {
+        let end = at + UPSTREAM.len();
+        let before = text[..at].chars().next_back();
+        let after = text[end..].chars().next();
+        if !is_word(before) && !is_word(after) {
+            out.push_str(&text[copied..at]);
+            out.push_str(APP_NAME);
+            copied = end;
+        }
+    }
+    out.push_str(&text[copied..]);
+    out
 }

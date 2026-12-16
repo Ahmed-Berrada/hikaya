@@ -1,4 +1,4 @@
-// Hikaya hub web viewer. Plain JavaScript, no build step, no dependencies.
+// Psst (Hikaya) hub web viewer. Plain JavaScript, no build step, no dependencies.
 //
 // This browser pairs with the hub like any other device: the passphrase is
 // sent once to register it, and the returned token is kept in localStorage.
@@ -17,7 +17,7 @@ const STRINGS = {
     lockedHint: "It restarted. Enter its passphrase to unlock it.",
     unlock: "Unlock",
     uninitialized:
-      "This hub has no archive yet. Connect the Hikaya app to it first; that creates the archive.",
+      "This hub has no archive yet. Connect the Psst app to it first; that creates the archive.",
     search: "Search your dictations",
     more: "Load more",
     forget: "Forget this browser",
@@ -43,7 +43,7 @@ const STRINGS = {
     lines: "lines",
     record: "Record",
     recordHint:
-      "Records with this phone's microphone. Keep this page open and the screen on until you stop. Your computer transcribes it the next time Hikaya syncs.",
+      "Records with this phone's microphone. Keep this page open and the screen on until you stop. Your computer transcribes it the next time Psst syncs.",
     recordingTitle: "Title (optional)",
     start: "● Start recording",
     stop: "■ Stop",
@@ -81,7 +81,7 @@ const STRINGS = {
       "Il a redémarré. Saisissez sa phrase secrète pour le déverrouiller.",
     unlock: "Déverrouiller",
     uninitialized:
-      "Ce hub n'a pas encore d'archives. Connectez-y d'abord l'application Hikaya ; c'est elle qui les crée.",
+      "Ce hub n'a pas encore d'archives. Connectez-y d'abord l'application Psst ; c'est elle qui les crée.",
     search: "Rechercher dans vos dictées",
     more: "Afficher plus",
     forget: "Oublier ce navigateur",
@@ -109,7 +109,7 @@ const STRINGS = {
     lines: "lignes",
     record: "Enregistrer",
     recordHint:
-      "Enregistre avec le micro de ce téléphone. Gardez cette page ouverte et l'écran allumé jusqu'à l'arrêt. Votre ordinateur le transcrit à la prochaine synchronisation de Hikaya.",
+      "Enregistre avec le micro de ce téléphone. Gardez cette page ouverte et l'écran allumé jusqu'à l'arrêt. Votre ordinateur le transcrit à la prochaine synchronisation de Psst.",
     recordingTitle: "Titre (facultatif)",
     start: "● Démarrer l'enregistrement",
     stop: "■ Arrêter",

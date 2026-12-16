@@ -1,20 +1,20 @@
-# Hikaya
+# Psst
 
 **Local-first dictation and meeting notes. Speak, and it types. Record a meeting, and you get the raw transcript and a summary. Everything stays on your machine.**
 
-Hikaya (حكاية, Darija for "a story, a telling") is a fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais. Handy provides the dictation app itself (Tauri shell, audio, speech-to-text, paste), and Hikaya builds on it. Many thanks to CJ Pais and Handy's contributors.
+Psst is the app's name. The project, the repository and the code keep the name Hikaya (حكاية, Darija for "a story, a telling"), and so do the install folder and the app identifier, so existing installs update in place. Psst is a fork of [Handy](https://github.com/cjpais/Handy) by CJ Pais. Handy provides the dictation app itself (Tauri shell, audio, speech-to-text, paste), and Psst builds on it. Many thanks to CJ Pais and Handy's contributors.
 
-## What Hikaya adds over Handy
+## What Psst adds over Handy
 
 The roadmap has the detail: [docs/hikaya/ROADMAP.md](docs/hikaya/ROADMAP.md). Decisions are in [docs/adr/](docs/adr/). The Hikaya code lives apart from Handy's, in `crates/hikaya-core` (text logic, no Tauri), `crates/hikaya-capture` (meeting audio), `crates/hikaya-foreground` (active app), `src-tauri/src/hikaya/`, and `hub/`.
 
 **Built and tested on Linux (version 0.10.1):**
 
 - **AI on this computer**: one 2.5 GB download (llama.cpp and Qwen3 4B) and the cleanup, command mode and summaries run on your GPU, with no Ollama or account (ADR 0006).
-- **Learning from your edits** (Windows): fix a word where Hikaya typed it, and a fix made twice becomes a suggested rule.
+- **Learning from your edits** (Windows): fix a word where Psst typed it, and a fix made twice becomes a suggested rule.
 - **Training on your voice**: keep the dictations you correct, then fine-tune Whisper on your GPU with `train/voice/` (ADR 0007).
 - **Styles per app**: Formal, Casual or Very casual for personal messages, work messages, email and the rest.
-- **Learning loop**: edit a past dictation and Hikaya stores the word-level correction. A substitution seen twice becomes a proposed replacement rule. Rules, a custom-words dictionary and recent corrections feed the cleanup. Dictation stats are on the Learning screen.
+- **Learning loop**: edit a past dictation and Psst stores the word-level correction. A substitution seen twice becomes a proposed replacement rule. Rules, a custom-words dictionary and recent corrections feed the cleanup. Dictation stats are on the Learning screen.
 - **English, French and mixed EN/FR**: filler-word removal and a cleanup prompt that guards against translating.
 - **Voice commands and snippets**: "new line" / "à la ligne", "new paragraph", "delete that", and short spoken cues that type a saved text.
 - **Command mode**: select text, say what to do ("make it shorter"), and the selection is replaced.
@@ -92,7 +92,7 @@ For detailed build instructions including platform-specific requirements, see [B
 
 ## Sponsors
 
-Hikaya has no sponsors. If Handy helps you too, consider
+Psst has no sponsors. If Handy helps you too, consider
 [supporting its author](https://github.com/cjpais/Handy#sponsors).
 
 ## Integrations

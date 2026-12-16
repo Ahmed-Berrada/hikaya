@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { mockTauri } from "./tauri-mock";
 
-test("after an update, What's New shows Hikaya's notes, never Handy's", async ({
+test("after an update, What's New shows Psst's notes, never Handy's", async ({
   page,
 }) => {
   await mockTauri(page, {

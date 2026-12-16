@@ -1,7 +1,8 @@
 # Hikaya roadmap
 
 Hikaya (حكاية, Darija for "a story, a telling") is a local-first voice tool built on
-[Handy](https://github.com/cjpais/Handy). It has three jobs:
+[Handy](https://github.com/cjpais/Handy). The app is now called **Psst**; the project, the
+repository, the crates and the app identifier keep the name Hikaya. It has three jobs:
 
 1. **Dictate anywhere.** Press a hotkey, speak, and the text is typed into the focused app.
 2. **Learn from you.** Your corrections, names and jargon improve later transcriptions.

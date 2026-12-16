@@ -1,4 +1,4 @@
-import { rebrandTranslations } from "./brand";
+import { APP_NAME, OS_APP_NAME, rebrandTranslations } from "./brand";
 import en from "../i18n/locales/en/translation.json";
 import fr from "../i18n/locales/fr/translation.json";
 
@@ -15,8 +15,8 @@ assertEqual(
     count: 3,
   }),
   {
-    tray: { quit: "Quit Hikaya" },
-    list: ["Hikaya's models", "Handyman stays"],
+    tray: { quit: `Quit ${APP_NAME}` },
+    list: [`${APP_NAME}'s models`, "Handyman stays"],
     count: 3,
   },
   "replaces the whole word in nested strings and arrays only",
@@ -34,7 +34,7 @@ assertEqual(
   {
     settings: {
       about: {
-        version: { description: "Current version of Hikaya" },
+        version: { description: `Current version of ${APP_NAME}` },
         supportDevelopment: { description: "Help us continue building Handy" },
       },
     },
@@ -68,9 +68,29 @@ for (const [lang, translations] of Object.entries({ en, fr })) {
     ["settings.about.supportDevelopment.description"],
     `${lang}: only the donation prompt still says Handy`,
   );
-  if (!strings.some(([, text]) => text.includes("Hikaya"))) {
-    throw new Error(`${lang}: no string mentions Hikaya`);
+  if (!strings.some(([, text]) => text.includes(APP_NAME))) {
+    throw new Error(`${lang}: no string mentions ${APP_NAME}`);
   }
 }
+
+assertEqual(
+  rebrandTranslations({
+    onboarding: {
+      permissions: {
+        turnOnMac: "Turn on Handy in System Settings",
+        title: "Handy needs the microphone",
+      },
+    },
+  }),
+  {
+    onboarding: {
+      permissions: {
+        turnOnMac: `Turn on ${OS_APP_NAME} in System Settings`,
+        title: `${APP_NAME} needs the microphone`,
+      },
+    },
+  },
+  "names the app as the OS lists it where the user must find it there",
+);
 
 console.log("brand.test.ts: all assertions passed");
