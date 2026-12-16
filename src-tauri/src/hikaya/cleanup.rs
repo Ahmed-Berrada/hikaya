@@ -37,7 +37,9 @@ fn upgraded(prompt: &str) -> &str {
 pub fn default_prompt() -> LLMPrompt {
     LLMPrompt {
         id: PROMPT_ID.to_string(),
-        name: "Hikaya Cleanup (English + French)".to_string(),
+        // Saved in the settings; `super::rename_saved_defaults` renames the
+        // old default name, and keeps a name the user changed.
+        name: "Psst Cleanup (English + French)".to_string(),
         prompt: PROMPT.trim_end().to_string(),
     }
 }

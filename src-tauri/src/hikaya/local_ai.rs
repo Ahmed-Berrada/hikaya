@@ -63,7 +63,9 @@ const WEIGHTS_FILE: &str = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf";
 pub fn provider() -> crate::settings::PostProcessProvider {
     crate::settings::PostProcessProvider {
         id: PROVIDER_ID.to_string(),
-        label: "On this computer (Hikaya)".to_string(),
+        // Saved in the settings; `super::rename_saved_defaults` updates the
+        // label an existing install saved under the old name.
+        label: "On this computer (Psst)".to_string(),
         base_url: "http://127.0.0.1/v1".to_string(),
         allow_base_url_edit: false,
         models_endpoint: None,

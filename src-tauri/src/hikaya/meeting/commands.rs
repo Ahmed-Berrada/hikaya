@@ -74,7 +74,7 @@ pub async fn hikaya_meeting_split_speakers(app: AppHandle, id: i64) -> Result<u3
     tauri::async_runtime::spawn_blocking(move || {
         let store = worker
             .try_state::<std::sync::Arc<crate::hikaya::store::LearningStore>>()
-            .ok_or("Hikaya's database is unavailable")?;
+            .ok_or("Psst's database is unavailable")?;
         let meetings = worker
             .try_state::<std::sync::Arc<super::manager::MeetingManager>>()
             .ok_or("meetings are unavailable")?;

@@ -1,0 +1,230 @@
+/*
+ * Psst's recording pill: a small sheet of the app's own paper (Majorelle night
+ * in dark mode) floating above the taskbar. Ink bars and a ringed saffron dot
+ * on paper, saffron bars on the night, a dotted line for silence, and the
+ * live text in Fraunces italic.
+ *
+ * Imported by src/overlay/RecordingOverlay.css right after the palette, so its
+ * rules come before the overlay's own: every selector here starts at
+ * .ov-stage (one class more), and the variables are set on .ov-stage, which
+ * the overlay's :root values cannot reach.
+ */
+
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+@import "@fontsource-variable/martian-mono/index.css";
+
+.ov-stage {
+  --s-font: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --hikaya-ov-serif: "Fraunces Variable", Georgia, serif;
+  --hikaya-ov-mono: "Martian Mono Variable", ui-monospace, monospace;
+
+  /* Light: an ink hairline, ink marks, and a ring around the saffron dot,
+     which alone would be 1.85:1 on paper. */
+  --s-border: rgba(29, 25, 21, 0.28);
+  --hikaya-ov-shadow: 0 1px 4px -1px rgba(29, 25, 21, 0.25);
+  --hikaya-ov-mark: var(--hikaya-ink);
+  --hikaya-ov-dot-ring: 0 0 0 1.5px var(--hikaya-ink);
+}
+
+/* Dark: a cream hairline (3.35:1 against a black window) and saffron marks. */
+:root[data-theme="dark"] .ov-stage {
+  --s-border: rgba(247, 240, 225, 0.3);
+  --hikaya-ov-shadow: 0 1px 4px -1px rgba(0, 0, 0, 0.5);
+  --hikaya-ov-mark: var(--hikaya-saffron);
+  --hikaya-ov-dot-ring: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ov-stage {
+    --s-border: rgba(247, 240, 225, 0.3);
+    --hikaya-ov-shadow: 0 1px 4px -1px rgba(0, 0, 0, 0.5);
+    --hikaya-ov-mark: var(--hikaya-saffron);
+    --hikaya-ov-dot-ring: none;
+  }
+}
+
+/* The card: a small shadow that fits inside the overlay window (the window
+   is only a few px larger than the pill, so a long shadow would be cut). */
+.ov-stage .scard {
+  border-radius: 20px;
+  box-shadow: var(--hikaya-ov-shadow);
+}
+.ov-stage .scard.cnotice:not(.open) {
+  border-radius: 20px;
+}
+.ov-stage .scard.open {
+  border-radius: 22px;
+}
+.ov-stage .scard.working {
+  border-radius: 18px;
+}
+
+/* Recording dot: 8px of saffron that breathes. */
+.ov-stage .sdot.ready {
+  width: 8px;
+  height: 8px;
+  box-shadow: var(--hikaya-ov-dot-ring);
+  animation: hikaya-ov-breathe 1.6s ease-in-out infinite;
+}
+.ov-stage .sdot.arming {
+  width: 8px;
+  height: 8px;
+}
+@keyframes hikaya-ov-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Waveform: thin ink (or saffron) bars. */
+.ov-stage .swave i {
+  width: 3px;
+  border-radius: 2px;
+}
+.ov-stage .swave.ready i,
+.ov-stage .swave.arming i {
+  background: var(--hikaya-ov-mark);
+}
+/* Silence: a bar at its floor (the overlay draws it 3px to just under 4px
+   tall) becomes a 3px dot, so a quiet room reads as a calm dotted line. */
+.ov-stage .swave.ready i[style*="height: 3px"],
+.ov-stage .swave.ready i[style*="height: 3."] {
+  height: 3px !important;
+  border-radius: 50%;
+}
+/* The Live panel's bottom row repeats the pill with seven bars. */
+.ov-stage .scard.open .swave i:nth-child(n + 8) {
+  display: none;
+}
+
+/* Timer: Martian Mono, muted. */
+.ov-stage .stimer {
+  font-family: var(--hikaya-ov-mono);
+  font-size: 11px;
+  color: var(--color-mid-gray);
+}
+
+/* Cancel: a small circle on the wash, with an ink X. */
+.ov-stage .sx {
+  color: var(--color-text);
+  background: var(--color-wash);
+}
+
+/* Transcribing: the bars fold into three dots that pulse in turn, like the
+   mark's lips while it writes. The spinner element is the middle dot. */
+.ov-stage .sspinner {
+  position: relative;
+  width: 5px;
+  height: 5px;
+  margin-inline: 9px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hikaya-ov-mark);
+  animation: hikaya-ov-dots 1.2s ease-in-out 0.2s infinite;
+}
+.ov-stage .sspinner::before,
+.ov-stage .sspinner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hikaya-ov-mark);
+  animation: hikaya-ov-dots 1.2s ease-in-out infinite;
+}
+.ov-stage .sspinner::before {
+  inset-inline-start: -9px;
+}
+.ov-stage .sspinner::after {
+  inset-inline-start: 9px;
+  animation-delay: 0.4s;
+}
+@keyframes hikaya-ov-dots {
+  0%,
+  100% {
+    background-color: color-mix(
+      in srgb,
+      var(--hikaya-ov-mark) 25%,
+      transparent
+    );
+  }
+  40% {
+    background-color: var(--hikaya-ov-mark);
+  }
+}
+
+/* Working label: Figtree 12px/600 in ink2. */
+.ov-stage .swork-label {
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+/* Notice title: Figtree 12px/600 in ink. The badge keeps its cut-out "!", so
+   it never reads as the saffron listening dot. */
+.ov-stage .nlabel {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Live text: Fraunces italic, final words in ink, the rest in ink2. */
+.ov-stage .stext-cap {
+  padding-left: 16px;
+  padding-right: 16px;
+  font-family: var(--hikaya-ov-serif);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0;
+  font-variation-settings:
+    "opsz" 14,
+    "SOFT" 100;
+  color: var(--color-text);
+}
+.ov-stage .stext-cap .tentative {
+  color: var(--color-ink-2);
+}
+.ov-stage .stext-cap .ndetail {
+  font-family: var(--s-font);
+  font-variation-settings: normal;
+}
+
+/* Caret: a thin bar, ink on paper (saffron would be 1.85:1) and saffron on
+   the night. */
+.ov-stage .scaret {
+  width: 2.5px;
+  height: 18px;
+  translate: none;
+  vertical-align: -3px;
+  margin-left: 2px;
+  border-radius: 1.25px;
+  background: var(--hikaya-ov-mark);
+  animation: hikaya-ov-blink 1.1s steps(1) infinite;
+}
+@keyframes hikaya-ov-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-stage .sdot.ready,
+  .ov-stage .scaret {
+    animation: none;
+  }
+  .ov-stage .sspinner,
+  .ov-stage .sspinner::before,
+  .ov-stage .sspinner::after {
+    animation: none;
+  }
+  .ov-stage .sspinner {
+    background: color-mix(in srgb, var(--hikaya-ov-mark) 60%, transparent);
+  }
+  .ov-stage .sspinner::after {
+    background: color-mix(in srgb, var(--hikaya-ov-mark) 25%, transparent);
+  }
+}

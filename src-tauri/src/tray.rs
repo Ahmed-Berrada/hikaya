@@ -619,9 +619,9 @@ pub fn tray_tooltip() -> String {
 
 fn version_label() -> String {
     if cfg!(debug_assertions) {
-        format!("Hikaya v{} (Dev)", env!("CARGO_PKG_VERSION"))
+        format!("Psst v{} (Dev)", env!("CARGO_PKG_VERSION"))
     } else {
-        format!("Hikaya v{}", env!("CARGO_PKG_VERSION"))
+        format!("Psst v{}", env!("CARGO_PKG_VERSION"))
     }
 }
 

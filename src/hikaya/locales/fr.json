@@ -3,7 +3,7 @@
   "learning": {
     "proposals": {
       "title": "Règles suggérées",
-      "description": "Vous avez fait ces corrections plus d'une fois. Acceptez-en une et Hikaya l'applique à chaque dictée.",
+      "description": "Vous avez fait ces corrections plus d'une fois. Acceptez-en une et Psst l'applique à chaque dictée.",
       "empty": "Aucune suggestion pour l'instant. Corrigez une dictée dans l'historique : les corrections répétées apparaissent ici.",
       "count_one": "Corrigé {{count}} fois",
       "count_other": "Corrigé {{count}} fois",
@@ -13,7 +13,7 @@
     "rules": {
       "title": "Règles de remplacement",
       "description": "Mots entiers uniquement, sans tenir compte des majuscules. Les règles s'appliquent à chaque dictée, avant tout nettoyage par IA.",
-      "patternLabel": "Quand Hikaya écrit",
+      "patternLabel": "Quand Psst écrit",
       "patternPlaceholder": "guitte hub",
       "replacementLabel": "Le remplacer par",
       "replacementPlaceholder": "GitHub",
@@ -31,7 +31,7 @@
     },
     "stats": {
       "title": "Vos dictées",
-      "description": "Compté sur cet ordinateur depuis l'installation de Hikaya.",
+      "description": "Compté sur cet ordinateur depuis l'installation de Psst.",
       "today": "Mots aujourd'hui",
       "week": "Cette semaine",
       "total": "Au total",
@@ -61,7 +61,7 @@
     },
     "adapt": {
       "title": "S’adapter à l’app",
-      "description": "Hikaya repère l’application dans laquelle vous dictez et écrit dans le style que vous choisissez pour elle. Windows uniquement pour l’instant.",
+      "description": "Psst repère l’application dans laquelle vous dictez et écrit dans le style que vous choisissez pour elle. Windows uniquement pour l’instant.",
       "toggle": "S’adapter à l’app où vous dictez",
       "toggleHint": "Désactivé, toutes les apps ont le même nettoyage.",
       "terminal": "Terminaux",
@@ -83,13 +83,13 @@
     },
     "edits": {
       "title": "Apprendre de vos corrections",
-      "description": "Quand vous corrigez un mot tapé par Hikaya directement dans l’app (« a med » → « Ahmed »), Hikaya le remarque, et une correction faite deux fois devient une règle suggérée. Windows uniquement pour l’instant.",
-      "toggle": "Apprendre des mots que je corrige là où Hikaya a tapé",
-      "toggleHint": "Hikaya lit le champ une fois, sur cet ordinateur, 30 secondes après avoir tapé ou à votre dictée suivante. Il ne garde que les mots corrigés et ne lit jamais les champs de mot de passe."
+      "description": "Quand vous corrigez un mot tapé par Psst directement dans l’app (« a med » → « Ahmed »), Psst le remarque, et une correction faite deux fois devient une règle suggérée. Windows uniquement pour l’instant.",
+      "toggle": "Apprendre des mots que je corrige là où Psst a tapé",
+      "toggleHint": "Psst lit le champ une fois, sur cet ordinateur, 30 secondes après avoir tapé ou à votre dictée suivante. Il ne garde que les mots corrigés et ne lit jamais les champs de mot de passe."
     },
     "voice": {
       "title": "Entraîner sur votre voix",
-      "description": "Hikaya peut être affiné sur votre façon de parler, sur votre ordinateur. Il apprend des dictées que vous corrigez : chaque correction devient aussi un exemple d’entraînement.",
+      "description": "Psst peut être affiné sur votre façon de parler, sur votre ordinateur. Il apprend des dictées que vous corrigez : chaque correction devient aussi un exemple d’entraînement.",
       "toggle": "Garder les dictées que je corrige pour l’entraînement",
       "toggleHint": "Leur enregistrement et le texte corrigé vont dans un dossier de cet ordinateur, jamais sur le hub. Désactivé, rien n’est gardé.",
       "count_one": "{{count}} enregistrement gardé. Quelques centaines font la différence.",
@@ -101,7 +101,7 @@
   "correction": {
     "edit": "Corriger ce texte",
     "label": "Texte corrigé",
-    "hint": "Corrigez les erreurs de Hikaya. Il apprend des mots que vous changez.",
+    "hint": "Corrigez les erreurs de Psst. Il apprend des mots que vous changez.",
     "save": "Enregistrer la correction",
     "cancel": "Annuler",
     "failed": "Impossible d'enregistrer la correction",
@@ -217,14 +217,14 @@
     },
     "voices": {
       "title": "Voix",
-      "description": "Nommez les voix que Hikaya a distinguées. Les noms apparaissent dans le résumé et les exports.",
+      "description": "Nommez les voix que Psst a distinguées. Les noms apparaissent dans le résumé et les exports.",
       "nameLabel": "Nom de l’intervenant {{n}}",
       "namePlaceholder": "Nom",
       "split": "Distinguer les intervenants",
       "splitting": "Distinction des intervenants…",
       "oneVoice": "Une seule voix a été trouvée : la transcription n’a pas changé.",
       "toggle": "Distinguer les intervenants (bêta)",
-      "toggleHint": "Après une réunion, Hikaya sépare par voix ce qu’ont dit les autres participants (Intervenant 1, Intervenant 2…) et le transcrit à nouveau. Il télécharge environ 32 Mo de modèles la première fois, et cela peut prendre quelques minutes après une longue réunion."
+      "toggleHint": "Après une réunion, Psst sépare par voix ce qu’ont dit les autres participants (Intervenant 1, Intervenant 2…) et le transcrit à nouveau. Il télécharge environ 32 Mo de modèles la première fois, et cela peut prendre quelques minutes après une longue réunion."
     }
   },
   "problems": {
@@ -260,7 +260,7 @@
     },
     "command_unsupported": {
       "title": "Mode commande indisponible",
-      "detail": "Sous Wayland, Hikaya ne peut pas lire le texte sélectionné. Il fonctionne sous Windows, macOS et X11."
+      "detail": "Sous Wayland, Psst ne peut pas lire le texte sélectionné. Il fonctionne sous Windows, macOS et X11."
     },
     "command_focus_moved": {
       "title": "Commande non appliquée",
@@ -282,10 +282,10 @@
   },
   "snippets": {
     "title": "Extraits",
-    "description": "Dites un court signal et Hikaya tape le texte enregistré : votre adresse, une signature, un lien de réunion. Ils se synchronisent avec vos autres ordinateurs via le hub.",
+    "description": "Dites un court signal et Psst tape le texte enregistré : votre adresse, une signature, un lien de réunion. Ils se synchronisent avec vos autres ordinateurs via le hub.",
     "cueLabel": "Quand je dis",
     "cuePlaceholder": "mon adresse",
-    "textLabel": "Hikaya tape",
+    "textLabel": "Psst tape",
     "textPlaceholder": "12 rue de la Paix\n75002 Paris",
     "save": "Enregistrer l’extrait",
     "empty": "Aucun extrait pour l’instant.",
@@ -300,7 +300,7 @@
     "notInstalled": "Pas encore téléchargée : {{size}} Go, une seule fois. Elle utilise votre carte graphique s’il y en a une. Un téléchargement interrompu reprend là où il s’est arrêté.",
     "install": "Télécharger l’IA",
     "downloading": "Téléchargement de l’IA",
-    "progress": "{{done}} Go sur {{total}} téléchargés. Vous pouvez continuer à utiliser Hikaya pendant ce temps.",
+    "progress": "{{done}} Go sur {{total}} téléchargés. Vous pouvez continuer à utiliser Psst pendant ce temps.",
     "installed": "Téléchargée. Le nettoyage utilise un autre fournisseur pour l’instant.",
     "use": "L’utiliser pour le nettoyage",
     "inUse": "Utilisée pour le nettoyage, le mode commande et les résumés. Elle démarre à votre prochaine dictée.",
@@ -315,7 +315,7 @@
   "about": {
     "builtOnHandy": {
       "title": "Construit sur Handy",
-      "description": "Hikaya est construit sur Handy de CJ Pais, le moteur de reconnaissance vocale open source qu’il prolonge. Merci à Handy et à ses contributeurs.",
+      "description": "Psst est construit sur Handy de CJ Pais, le moteur de reconnaissance vocale open source qu’il prolonge. Merci à Handy et à ses contributeurs.",
       "button": "Handy sur GitHub"
     }
   }

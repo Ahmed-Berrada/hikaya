@@ -162,7 +162,7 @@ fn ms_to_sample(ms: i64) -> usize {
 /// The turns of each voice in a 16 kHz mono track.
 #[cfg(not(feature = "speakers"))]
 fn separate(_audio: &[f32], _models: &Path) -> Result<Vec<hikaya_core::diarize::Turn>> {
-    bail!("this build of Hikaya cannot tell speakers apart")
+    bail!("this build of Psst cannot tell speakers apart")
 }
 
 /// The turns of each voice in a 16 kHz mono track. On Windows an NVIDIA GPU

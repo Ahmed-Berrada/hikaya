@@ -205,7 +205,7 @@ fn copy_selection(app: &AppHandle) -> Copy {
             Err(_) if clipboard.read_text().is_ok() => Saved::Empty,
             Err(_) => {
                 return Copy::Failed(
-                    "The clipboard holds something Hikaya cannot put back (files or formatted text). Copy some plain text, then try again."
+                    "The clipboard holds something Psst cannot put back (files or formatted text). Copy some plain text, then try again."
                         .into(),
                 )
             }

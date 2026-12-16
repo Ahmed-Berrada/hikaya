@@ -151,3 +151,60 @@ mod tests {
         );
     }
 }
+
+/// Renames what an existing install saved under the old name: the built-in
+/// provider's label (users can't edit it) and the cleanup prompt's name, but
+/// only while that name is still the untouched old default. Ids stay, so the
+/// selection and everything keyed on them keep working. Returns whether
+/// anything changed.
+pub fn rename_saved_defaults(settings: &mut crate::settings::AppSettings) -> bool {
+    const OLD_PROMPT_NAME: &str = "Hikaya Cleanup (English + French)";
+    let mut changed = false;
+    let label = local_ai::provider().label;
+    if let Some(provider) = settings
+        .post_process_providers
+        .iter_mut()
+        .find(|p| p.id == local_ai::PROVIDER_ID && p.label != label)
+    {
+        provider.label = label;
+        changed = true;
+    }
+    if let Some(prompt) = settings
+        .post_process_prompts
+        .iter_mut()
+        .find(|p| p.id == cleanup::PROMPT_ID && p.name == OLD_PROMPT_NAME)
+    {
+        prompt.name = cleanup::default_prompt().name;
+        changed = true;
+    }
+    changed
+}
+
+#[cfg(test)]
+mod rename_tests {
+    use super::*;
+
+    #[test]
+    fn old_names_are_renamed_and_edited_ones_kept() {
+        let mut settings = crate::settings::get_default_settings();
+        for p in settings.post_process_providers.iter_mut() {
+            if p.id == local_ai::PROVIDER_ID {
+                p.label = "On this computer (Hikaya)".into();
+            }
+        }
+        for p in settings.post_process_prompts.iter_mut() {
+            if p.id == cleanup::PROMPT_ID {
+                p.name = "Hikaya Cleanup (English + French)".into();
+            }
+        }
+        assert!(rename_saved_defaults(&mut settings));
+        assert!(!rename_saved_defaults(&mut settings));
+
+        for p in settings.post_process_prompts.iter_mut() {
+            if p.id == cleanup::PROMPT_ID {
+                p.name = "My cleanup".into();
+            }
+        }
+        assert!(!rename_saved_defaults(&mut settings));
+    }
+}

@@ -1,101 +1,356 @@
 /*
- * Hikaya's look for the main window (colours in palette.css): an editorial
- * register. EB Garamond for titles, with italics for the turn of a phrase;
- * Figtree for text; soft, rounded shapes; saffron actions outlined in ink.
- * Imported once, at the end of App.css.
+ * Psst's look for the main window (colours in palette.css): a note slipped
+ * across a desk. Fraunces for titles, soft and a little wonky, with italics
+ * for the turn of a phrase; Figtree for text; Martian Mono for keys and
+ * figures; paper-like shapes drawn with hairlines; saffron actions edged in
+ * ink. Imported once, at the end of App.css.
+ *
+ * These rules are not in a cascade layer, so they win over Tailwind's
+ * utilities: keep each one narrow.
  */
 
-@import "@fontsource-variable/eb-garamond/wght.css";
-@import "@fontsource-variable/eb-garamond/wght-italic.css";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
 @import "@fontsource-variable/figtree/wght.css";
 @import "@fontsource-variable/martian-mono/index.css";
 @import "./palette.css";
 
 @theme {
   /* Bundled (OFL), so nothing is fetched at run time. */
-  --font-display: "EB Garamond Variable", Georgia, "Times New Roman", serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --font-ui: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Martian Mono Variable", ui-monospace, monospace;
 
-  /* Soft shapes: rounded controls, generous panels. */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 22px;
-  --radius-panel: 20px;
+  /* Soft, paper-like shapes. */
+  --radius-sm: 6px; /* chips, keycaps */
+  --radius-md: 10px; /* inputs */
+  --radius-lg: 14px; /* rows, small buttons */
+  --radius-xl: 18px; /* setting groups */
+  --radius-2xl: 24px; /* onboarding cards */
+  --radius-panel: 22px;
 }
 
 :root {
   font-family: var(--font-ui);
+
+  /* The primary pill's hover fill: Handy's 80% in light (the ink edge keeps
+     its shape), the full saffron on the night (the ring does the work). */
+  --hikaya-primary-hover-bg: color-mix(
+    in srgb,
+    var(--color-background-ui) 80%,
+    transparent
+  );
+  /* The checkbox tick: ink on saffron, the night on saffron in dark. */
+  --hikaya-check-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%231D1915' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] {
+  --hikaya-primary-hover-bg: var(--color-background-ui);
+  --hikaya-check-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23121630' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hikaya-primary-hover-bg: var(--color-background-ui);
+    --hikaya-check-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23121630' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}
+
+/* Fraunces: soft corners, upright and calm; the wonk is kept for italics. */
+.font-display,
+h1,
+h2 {
+  font-optical-sizing: auto;
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 0;
+}
+.font-display.italic,
+.font-display em,
+h1 em,
+h2 em {
+  font-style: italic;
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 1;
 }
 
 h1,
 h2 {
   font-family: var(--font-display);
-  font-weight: 450;
-  letter-spacing: -0.02em;
+  font-weight: 420;
+  letter-spacing: -0.015em;
 }
 
-/* Section titles in the settings: small spaced capitals, as a kicker. */
+/* Section titles in the settings: a small spaced kicker in Figtree. */
 h2.text-xs,
 h3.text-xs {
   font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  font-variation-settings: normal;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-mid-gray);
+}
+
+/* Keys are typed, not written: Martian Mono, as in the mockups. */
+span[role="img"] > span.font-display,
+.font-display.animate-key-slot {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variation-settings: normal;
+}
+
+/* The shortcut in the settings (ShortcutInput's binding and its capture
+   slot): a keycap in Martian Mono on the wash, with an ink hairline. */
+div.bg-wash.border-line-strong.rounded-md.font-semibold,
+div.border-logo-primary.rounded-md.font-semibold {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variation-settings: normal;
+  border-radius: var(--radius-sm);
+}
+div.bg-wash.border-line-strong.rounded-md.font-semibold {
+  background-color: var(--color-wash);
+  border-color: color-mix(in srgb, var(--color-text) 20%, transparent);
+}
+div.bg-wash.border-line-strong.rounded-md.font-semibold:hover {
+  border-color: var(--hikaya-accent-text);
+}
+
+/* Release notes and meeting summaries: their headings in Fraunces. */
+h3.font-semibold.leading-snug.text-text {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 0;
+}
+
+/* A meeting transcript's timestamps are figures: Martian Mono. */
+ol > li > span.text-xs.text-ink-3.tabular-nums:first-child {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
 }
 
 ::selection {
-  background: var(--hikaya-saffron-soft);
-  color: var(--hikaya-ink);
+  background: var(--hikaya-pick);
+  color: var(--color-text);
+}
+
+/* Secondary text is a solid ink2, not ink at an alpha. */
+.text-text\/50,
+.text-text\/60,
+.text-text\/70 {
+  color: var(--color-ink-2);
 }
 
 /*
- * Saffron is a fill. In light mode, Handy's accent used as text or as an edge
- * would be saffron on paper and not read: it becomes ink there.
+ * Saffron is a fill. Handy's accent used as text or as an edge becomes ink in
+ * light mode, where saffron on paper would not read, and stays saffron on the
+ * night.
  */
-:root:not([data-theme="dark"]) .text-logo-primary,
-:root:not([data-theme="dark"]) .hover\:text-logo-primary:hover,
-:root:not([data-theme="dark"]) .group:hover .group-hover\:text-logo-primary {
-  color: var(--hikaya-ink);
+.text-logo-primary,
+.hover\:text-logo-primary:hover,
+.group:hover .group-hover\:text-logo-primary {
+  color: var(--hikaya-accent-text);
 }
-:root:not([data-theme="dark"]) .border-logo-primary,
-:root:not([data-theme="dark"]) .hover\:border-logo-primary:hover {
-  border-color: var(--hikaya-ink);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .text-logo-primary,
-  :root:not([data-theme="light"]) .hover\:text-logo-primary:hover,
-  :root:not([data-theme="light"]) .group:hover .group-hover\:text-logo-primary {
-    color: var(--hikaya-saffron);
-  }
-  :root:not([data-theme="light"]) .border-logo-primary {
-    border-color: var(--hikaya-saffron);
-  }
+.border-logo-primary,
+.hover\:border-logo-primary:hover {
+  border-color: var(--hikaya-accent-text);
 }
 
-/* Primary buttons: saffron with ink text and a fine ink edge, in both modes. */
+/* Primary actions: a saffron pill with ink text, edged in ink in light. */
 .bg-background-ui.text-white,
 .bg-logo-primary.text-white {
-  color: var(--hikaya-ink);
-  border-color: var(--hikaya-ink);
+  color: var(--hikaya-on-accent);
+  border-color: var(--hikaya-accent-edge);
+}
+button.bg-background-ui.text-white,
+button.bg-logo-primary.text-white {
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 999px;
+  font-weight: 600;
+}
+button.bg-background-ui.text-white:hover:not(:disabled),
+button.bg-logo-primary.text-white:hover:not(:disabled) {
+  background-color: var(--hikaya-primary-hover-bg);
+  box-shadow: var(--hikaya-primary-hover-ring);
 }
 
-/* The picked item: a soft saffron band with ink on it. */
+/* Secondary actions (Handy's Button "secondary" and "warning"): a pill on the
+   wash, with ink text. */
+button.font-medium.rounded-lg.border.bg-wash.border-line {
+  border-radius: 999px;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Settings groups: paper cards with a hairline. */
+.bg-background.border.border-line.rounded-lg.overflow-visible {
+  border-radius: var(--radius-xl);
+}
+
+/* The picked nav row: a soft saffron band, with the finger on its edge. */
 .bg-logo-primary\/80 {
-  background-color: var(--hikaya-saffron-soft);
-  color: var(--hikaya-ink);
+  position: relative;
+  border-radius: 12px;
+  background-color: var(--hikaya-pick);
+  color: var(--color-text);
+}
+.bg-logo-primary\/80::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--hikaya-saffron);
+  box-shadow: 0 0 0 1px var(--hikaya-accent-edge);
+}
+.bg-logo-primary\/80 :is(.text-ink-3, .text-mid-gray, .text-ink-2) {
+  color: var(--hikaya-pick-muted);
 }
 
-/* Focus: an ink outline with a saffron halo. */
-:focus-visible {
-  outline: 2px solid var(--color-text);
+/* Switches (Handy's Switch: a hidden checkbox and its track). On is saffron
+   edged in ink (saffron on the night); off is the wash with a muted edge; the
+   thumb is paper with an ink edge. */
+input.sr-only.peer + div.rounded-full {
+  background-color: var(--color-wash);
+  border: 1px solid var(--color-mid-gray);
+}
+input.sr-only.peer:checked + div.rounded-full {
+  background-color: var(--hikaya-saffron);
+  border-color: var(--hikaya-accent-edge);
+}
+input.sr-only.peer + div.rounded-full::after {
+  top: 1px;
+  inset-inline-start: 1px;
+  background-color: var(--color-background);
+  border-color: var(--color-text);
+}
+input.sr-only.peer:focus-visible + div.rounded-full {
+  outline: 2px solid var(--hikaya-focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--hikaya-saffron-soft);
-  border-radius: 6px;
+  box-shadow: 0 0 0 5px var(--hikaya-focus-halo);
+}
+input.sr-only.peer:focus:not(:focus-visible) + div.rounded-full {
+  box-shadow: none;
 }
 
-/* The mark's cursor, waiting for words. */
+/* Checkboxes: a paper box with an ink edge; checked, a saffron box with an
+   ink edge and an ink tick (saffron with a night tick in dark). */
+input[type="checkbox"]:not(.sr-only) {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--color-text);
+  border-radius: 4px;
+  background-color: var(--color-background);
+  cursor: pointer;
+}
+input[type="checkbox"]:not(.sr-only):checked {
+  border-color: var(--hikaya-accent-edge);
+  background-color: var(--hikaya-saffron);
+  background-image: var(--hikaya-check-tick);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 14px 14px;
+}
+input[type="checkbox"]:not(.sr-only):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Radios: a saffron disc with an ink edge and an ink dot. */
+.border-background-ui.bg-background-ui {
+  border-color: var(--hikaya-accent-edge);
+}
+
+/* Sliders: the saffron track gets the same edge; the thumb is paper and ink. */
+input[type="range"].appearance-none {
+  box-shadow: inset 0 0 0 1px var(--hikaya-accent-edge);
+}
+input[type="range"].appearance-none:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--hikaya-accent-edge),
+    0 0 0 5px var(--hikaya-focus-halo);
+}
+input[type="range"].appearance-none::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-background);
+  border: 1px solid var(--color-text);
+}
+
+/* Onboarding's progress dashes: done and current are ink, current is wider. */
+i.h-\[4px\].bg-background-ui,
+i.h-\[4px\].bg-ink-3 {
+  background-color: var(--color-text);
+}
+i.h-\[4px\].bg-line {
+  background-color: color-mix(in srgb, var(--color-mid-gray) 35%, transparent);
+}
+
+/* Focus: a mode-aware outline (ink in light, saffron on the night) with a
+   soft halo that is decoration only. */
+:focus-visible {
+  outline: 2px solid var(--hikaya-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--hikaya-focus-halo);
+}
+
+/* A bare text field inside a rounded card: the ring follows a rounded edge,
+   not a square one. */
+input[type="text"]:not([class*="rounded"]):focus-visible {
+  border-radius: var(--radius-md);
+}
+
+/* The mascot tile waves and comes back upright (Handy's glove rests at
+   -8deg; the tile does not). Only the name changes, so the onboarding's
+   paused play state and the timing in App.css still apply. */
+.animate-wave {
+  animation-name: hikaya-wave;
+}
+@keyframes hikaya-wave {
+  0% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: 10deg;
+  }
+  40% {
+    rotate: -14deg;
+  }
+  60% {
+    rotate: 8deg;
+  }
+  80% {
+    rotate: -10deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-wave {
+    animation: none;
+  }
+}
+
+/* The live caret, waiting for words. */
 .hikaya-cursor-blink {
   animation: hikaya-blink 1.1s steps(1, end) infinite;
 }

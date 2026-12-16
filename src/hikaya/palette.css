@@ -1,27 +1,40 @@
 /*
- * Hikaya's palette: warm paper, ink, saffron and Majorelle blue.
+ * Psst's palette: cream paper, near-black ink, one saffron, and a
+ * Majorelle-blue night for dark mode.
  *
- * An editorial, calm register (cream paper, a serif with italics, soft
- * shapes, pastel actions outlined in ink), with Moroccan earth colours of
- * its own: saffron marks what you can act on and what is picked, Majorelle
- * blue is the icon's tile and the night sheet.
+ * Saffron marks what you press and the moment you speak. In light mode it is
+ * never text and never the only edge (1.85:1 on paper), so buttons, switches
+ * and the recording dot get an ink edge (see theme.css and overlay.css).
+ * Majorelle is the app tile, and its night is the dark sheet.
  *
  * Only variables: imported after Handy's src/styles/theme.css by every window,
  * so Handy's components keep their token names and upstream merges stay clean.
+ * The variable names keep their --hikaya- prefix: the app is Psst, the code
+ * is still Hikaya.
  */
 
 :root {
-  --hikaya-paper: #fffcf2;
-  --hikaya-sand: #efe9d8;
-  --hikaya-ink: #1c1a17;
-  --hikaya-ink-2: #4a463f;
-  --hikaya-saffron: #f6bd4f;
-  --hikaya-saffron-soft: #fde7b8;
+  /* Light. */
+  --hikaya-paper: #fffbf1;
+  --hikaya-sheet: #fffef9;
+  --hikaya-ink: #1d1915;
+  --hikaya-ink-2: #5f5a52;
+  --hikaya-muted: #6b6253;
+  --hikaya-line: #e8dfcc;
+  --hikaya-saffron: #f5ae1f;
+  --hikaya-saffron-soft: #fde5ae;
   --hikaya-majorelle: #2e44b8;
-  --hikaya-night: #141a33;
-  --hikaya-night-sheet: #1c2341;
-  --hikaya-night-text: #fffcf2;
 
+  /* Majorelle night. */
+  --hikaya-night: #121630;
+  --hikaya-night-sheet: #1b2142;
+  --hikaya-night-text: #f7f0e1;
+  --hikaya-night-ink-2: #cfc7b6;
+  --hikaya-night-muted: #a9a391;
+  --hikaya-night-line: #2e3557;
+  --hikaya-night-saffron-soft: #4a3816;
+
+  /* Handy's light/dark pairs. */
   --light-color-text: var(--hikaya-ink);
   --light-color-background: var(--hikaya-paper);
   --light-color-logo-primary: var(--hikaya-saffron);
@@ -31,33 +44,100 @@
   --dark-color-background: var(--hikaya-night);
   --dark-color-logo-primary: var(--hikaya-saffron);
 
-  /* Status keeps its meaning, in warm tones that sit on paper. */
-  --light-color-warning: #a8590b;
-  --light-color-error: #b23a2a;
-  --light-color-moss: #2f6b4f;
-  --dark-color-warning: #f6bd4f;
-  --dark-color-error: #f08a76;
+  /* Status: moss, a burnt-orange warning, a brick error. In dark mode the
+     warning is coral apricot, a different hue from saffron. */
+  --light-color-moss: #2e6a4c;
+  --light-color-warning: #9a520a;
+  --light-color-error: #b0362a;
   --dark-color-moss: #86c9a4;
+  --dark-color-warning: #ff9566;
+  --dark-color-error: #f28b7a;
 
   /* Keycaps and picked items: ink. */
   --light-color-plum: var(--hikaya-ink);
   --dark-color-plum: var(--hikaya-night-text);
 
-  /* Onboarding's drawn window and desk: paper, and a sand desk. */
-  --light-color-demo-window: var(--hikaya-paper);
+  /* Onboarding's drawn window sits on a sand desk under a saffron lamp. */
+  --light-color-demo-window: var(--hikaya-sheet);
   --dark-color-demo-window: var(--hikaya-night-sheet);
-  --light-demo-wallpaper: linear-gradient(160deg, #f4eedd, #e6dec7);
-  --dark-demo-wallpaper: linear-gradient(160deg, #1f2750, #141a33);
+  --light-demo-wallpaper:
+    radial-gradient(
+      360px circle at 50% 0%,
+      rgba(245, 174, 31, 0.1),
+      transparent
+    ),
+    linear-gradient(180deg, #f7efda, #ebddbd);
+  --dark-demo-wallpaper:
+    radial-gradient(
+      360px circle at 50% 0%,
+      rgba(245, 174, 31, 0.08),
+      transparent
+    ),
+    linear-gradient(180deg, #1e2550, #121630);
+
+  /* The demo's pill is drawn like the real overlay: a hairline and one shadow. */
+  --light-demo-pill-shadow:
+    0 0 0 1px rgba(29, 25, 21, 0.28), 0 10px 28px -12px rgba(29, 25, 21, 0.35);
+  --dark-demo-pill-shadow:
+    0 0 0 1px rgba(247, 240, 225, 0.3), 0 10px 28px -12px rgba(0, 0, 0, 0.6);
 
   --light-color-wordmark: var(--hikaya-ink);
   --light-color-wordmark-stroke: var(--hikaya-ink);
   --dark-color-wordmark: var(--hikaya-night-text);
   --dark-color-wordmark-stroke: var(--hikaya-night-text);
 
-  /* A warm grey, shared by both modes. */
-  --color-mid-gray: #8a8476;
-
-  /* Primary actions (buttons, switches, radios, progress): saffron, with ink
-     text and an ink edge on buttons (see theme.css). */
+  /* Primary actions (buttons, switches, radios, sliders): saffron. */
   --color-background-ui: var(--hikaya-saffron);
+
+  /* Light values of the tokens below; the dark ones follow. */
+  --color-mid-gray: var(--hikaya-muted);
+  --color-ink-2: var(--hikaya-ink-2);
+  --color-line: var(--hikaya-line);
+
+  /* Psst's own mode-aware roles, used by theme.css. */
+  --hikaya-accent-text: var(--hikaya-ink); /* saffron as text or an edge */
+  --hikaya-on-accent: var(--hikaya-ink); /* text on a saffron fill */
+  --hikaya-accent-edge: var(--hikaya-ink); /* the edge of a saffron fill */
+  --hikaya-pick: var(--hikaya-saffron-soft); /* picked band, selection */
+  --hikaya-pick-muted: var(--hikaya-muted); /* small labels on the band */
+  --hikaya-focus: var(--hikaya-ink);
+  --hikaya-focus-halo: var(--hikaya-saffron-soft);
+  --hikaya-primary-hover-ring: none;
+}
+
+/*
+ * One grey cannot pass 4.5:1 on both paper and night, so mid-gray (and the
+ * solid ink2 and line that stand in for Handy's alpha greys) flip with the
+ * theme. The selector pair matches Handy's: an explicit theme setting wins,
+ * otherwise the OS decides.
+ */
+:root[data-theme="dark"] {
+  --color-mid-gray: var(--hikaya-night-muted);
+  --color-ink-2: var(--hikaya-night-ink-2);
+  --color-line: var(--hikaya-night-line);
+
+  --hikaya-accent-text: var(--hikaya-saffron);
+  --hikaya-on-accent: var(--hikaya-night);
+  --hikaya-accent-edge: var(--hikaya-saffron);
+  --hikaya-pick: var(--hikaya-night-saffron-soft);
+  --hikaya-pick-muted: var(--hikaya-night-ink-2);
+  --hikaya-focus: var(--hikaya-saffron);
+  --hikaya-focus-halo: var(--hikaya-night-saffron-soft);
+  --hikaya-primary-hover-ring: 0 0 0 4px rgba(245, 174, 31, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-mid-gray: var(--hikaya-night-muted);
+    --color-ink-2: var(--hikaya-night-ink-2);
+    --color-line: var(--hikaya-night-line);
+
+    --hikaya-accent-text: var(--hikaya-saffron);
+    --hikaya-on-accent: var(--hikaya-night);
+    --hikaya-accent-edge: var(--hikaya-saffron);
+    --hikaya-pick: var(--hikaya-night-saffron-soft);
+    --hikaya-pick-muted: var(--hikaya-night-ink-2);
+    --hikaya-focus: var(--hikaya-saffron);
+    --hikaya-focus-halo: var(--hikaya-night-saffron-soft);
+    --hikaya-primary-hover-ring: 0 0 0 4px rgba(245, 174, 31, 0.16);
+  }
 }

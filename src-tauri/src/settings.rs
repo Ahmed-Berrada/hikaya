@@ -1189,7 +1189,10 @@ pub fn get_settings(app: &AppHandle) -> AppSettings {
         default_settings
     };
 
-    if ensure_post_process_defaults(&mut settings) {
+    // `|` so both run: the Hikaya rename must not be skipped by a short-circuit.
+    if ensure_post_process_defaults(&mut settings)
+        | crate::hikaya::rename_saved_defaults(&mut settings)
+    {
         store.set("settings", serde_json::to_value(&settings).unwrap());
     }
 
