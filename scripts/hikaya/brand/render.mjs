@@ -1,19 +1,20 @@
-// Renders Hikaya's icons from mark.mjs. From the repository root:
+// Renders Psst's icons from mark.mjs. From the repository root:
 //   node scripts/hikaya/brand/render.mjs
 //   bun run tauri icon src-tauri/icons/hikaya-1024.png
 // The tray icons keep Handy's file names, so tray.rs needs no change.
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { mark, INK, SHEET, YELLOW, TILE } from "./mark.mjs";
+import { mark, INK, SHEET, TILE, WARN_DARK, WARN_LIGHT } from "./mark.mjs";
 
 const out = (name) =>
-  new URL(`../../../src-tauri/${name}`, import.meta.url).pathname;
+  fileURLToPath(new URL(`../../../src-tauri/${name}`, import.meta.url));
 
 const tray = {
-  // Dark menu bars: a light glyph; recording lights the cursor yellow.
+  // Dark menu bars: the mono shush in paper; the badge in apricot.
   "resources/tray_idle.png": { glyph: SHEET, accent: SHEET, state: "idle" },
   "resources/tray_recording.png": {
     glyph: SHEET,
-    accent: YELLOW,
+    accent: SHEET,
     state: "recording",
   },
   "resources/tray_transcribing.png": {
@@ -23,11 +24,12 @@ const tray = {
   },
   "resources/tray_idle_warning.png": {
     glyph: SHEET,
-    accent: YELLOW,
+    accent: SHEET,
     state: "idle",
     warning: true,
+    warn: WARN_DARK,
   },
-  // Light menu bars: ink; yellow would not show on them.
+  // Light menu bars: the same shapes in ink; the badge in dark amber.
   "resources/tray_idle_dark.png": { glyph: INK, accent: INK, state: "idle" },
   "resources/tray_recording_dark.png": {
     glyph: INK,
@@ -44,8 +46,9 @@ const tray = {
     accent: INK,
     state: "idle",
     warning: true,
+    warn: WARN_LIGHT,
   },
-  // Colored (Linux): the app icon's Majorelle tile.
+  // Colored (Linux): the app icon's Majorelle tile, paper lips, saffron finger.
   "resources/handy.png": { background: TILE, inset: 10, state: "idle" },
   "resources/recording.png": {
     background: TILE,
@@ -77,9 +80,9 @@ async function render(svg, size, path) {
 for (const [name, options] of Object.entries(tray)) {
   await render(mark({ size: 64, ...options }), 64, out(name));
 }
-// The app icon's master, for `tauri icon`.
+// The app icon's master, for `tauri icon`: the idle shush on the tile.
 await render(
-  mark({ size: 1024, background: TILE, inset: 14, state: "recording" }),
+  mark({ size: 1024, background: TILE, inset: 14, state: "idle" }),
   1024,
   out("icons/hikaya-1024.png"),
 );

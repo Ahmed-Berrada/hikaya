@@ -1,23 +1,32 @@
 import React from "react";
 
-/** Drawn h; the same path as scripts/hikaya/brand/mark.mjs, which renders the icons. */
-const H_PATH =
-  "M20 16 H34 V41 C38.5 35 44.5 32 51 32 C60 32 65 37.5 65 47.5 V80 H51 V51 " +
-  "C51 46 48.6 44 44.6 44 C39.2 44 34 48 34 54 V80 H20 Z";
+// The same paths as scripts/hikaya/brand/mark.mjs, which renders the icons.
+const FINGER_PATH = "M43 17A7 7 0 0 1 57 17V65A7 7 0 0 1 43 65Z";
+const LIPS_PATHS = [
+  "M8 60C14 51 24 47 35 48V72C24 73 14 69 8 60Z",
+  "M92 60C86 51 76 47 65 48V72C76 73 86 69 92 60Z",
+];
+
+// A slow breath of the finger's opacity, off under reduced motion.
+const BREATHE_CSS =
+  "@keyframes psst-finger-breathe{0%,100%{opacity:1}50%{opacity:.55}}" +
+  ".psst-finger-breathe{animation:psst-finger-breathe 2.4s ease-in-out infinite}" +
+  "@media (prefers-reduced-motion: reduce){.psst-finger-breathe{animation:none}}";
 
 interface HikayaMarkProps {
   /** Width and height in px. */
   size: number;
-  /** Draw the ink tile behind it, as on the app icon. */
+  /** Draw the Majorelle tile behind it, as on the app icon. */
   tile?: boolean;
-  /** Blink the cursor, as text waiting to be typed. */
+  /** Let the finger breathe gently, as if about to whisper. */
   blink?: boolean;
   className?: string;
 }
 
 /**
- * Hikaya's mark: a lowercase h and a saffron block cursor, the text
- * appearing as you speak. Decorative; the name is said next to it.
+ * Psst's mark: the shush, a saffron finger to closed lips. Paper lips on
+ * the Majorelle tile, or the current text colour without it. Decorative;
+ * the name is said next to it.
  */
 const HikayaMark: React.FC<HikayaMarkProps> = ({
   size,
@@ -32,17 +41,16 @@ const HikayaMark: React.FC<HikayaMarkProps> = ({
     aria-hidden="true"
     className={`shrink-0 ${className}`}
   >
-    {tile && <rect width="100" height="100" rx="22" fill="#2e44b8" />}
-    <g transform={tile ? "translate(14 14) scale(0.72)" : undefined}>
-      <path d={H_PATH} fill={tile ? "#fffcf2" : "currentColor"} />
-      <rect
-        x="71"
-        y="32"
-        width="12"
-        height="48"
-        rx="1.5"
-        fill="#f6bd4f"
-        className={blink ? "hikaya-cursor-blink" : undefined}
+    {blink && <style>{BREATHE_CSS}</style>}
+    {tile && <rect width="100" height="100" rx="22" fill="#2E44B8" />}
+    <g transform={tile ? "translate(14 20.5) scale(0.72)" : "translate(0 9)"}>
+      {LIPS_PATHS.map((d) => (
+        <path key={d} d={d} fill={tile ? "#FFFBF1" : "currentColor"} />
+      ))}
+      <path
+        d={FINGER_PATH}
+        fill="#F5AE1F"
+        className={blink ? "psst-finger-breathe" : undefined}
       />
     </g>
   </svg>

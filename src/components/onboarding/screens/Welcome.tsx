@@ -93,9 +93,10 @@ export const Welcome: React.FC<WelcomeProps> = ({ progress, onContinue }) => {
       }
     >
       <div className="flex h-full min-h-0 flex-col items-center px-gutter pt-[6px] pb-[4px] text-center">
-        <div className="mb-[10px] inline-flex items-end gap-[8px] leading-none">
-          <Mascot size={54} animation={wave ? "wave" : null} />
-          <HikayaTextLogo width={112} className="mb-[4px] block" />
+        <div className="mb-[10px] inline-flex items-center justify-center gap-[14px] leading-none">
+          {/* The mascot's box is a little taller than its tile: this makes the tile 56px. */}
+          <Mascot size={(56 * 400) / 357} animation={wave ? "wave" : null} />
+          <HikayaTextLogo size={40} />
         </div>
         <ScreenHeader
           title={t("onboarding.welcome.title")}
